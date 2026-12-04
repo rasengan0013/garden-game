@@ -1,0 +1,252 @@
+:root {
+  color-scheme: light;
+  --soil: #633a27;
+  --soil-dark: #3d241b;
+  --wood: #743e23;
+  --wood-light: #bd7840;
+  --gold: #f5c34f;
+  --cream: #ffefc9;
+  --ink: #37231a;
+}
+@font-face {
+  font-family: "Orelega One";
+  src: url("fonts/orelega-one/OrelegaOne-Regular.ttf") format("truetype");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0; min-height: 100vh; padding: clamp(6px, 1vw, 16px);
+  display: grid; place-items: center;
+  color: var(--cream);
+  background: #2d4336;
+  font: 400 16px/1.35 "Orelega One", sans-serif;
+}
+button { font: inherit; }
+.page-shell { width: min(100%, 1800px); }
+.game-scene {
+  position: relative; width: 100%; aspect-ratio: 1.88 / 1; overflow: hidden; isolation: isolate;
+  border: clamp(3px, .35vw, 5px) solid #543a27; border-radius: 12px;
+  background: #8f8880; box-shadow: 0 8px 24px #14201966;
+}
+.greenhouse { position: absolute; inset: 0; overflow: hidden; background: linear-gradient(#a9dfd5 0 34%, #918c99 34% 100%); }
+.roof-beam {
+  position: absolute; z-index: 0; left: 0; right: 0; top: 7%; height: 32%;
+  background: linear-gradient(180deg, #465c5d 0 4%, transparent 4% 93%, #526260 94% 100%);
+  clip-path: polygon(0 0,100% 0,100% 100%,0 100%);
+  opacity: .98;
+}
+.glass-wall {
+  --window-mullion: clamp(5px,.75vw,11px);
+  --window-mullion-half: clamp(2.5px,.375vw,5.5px);
+  position: absolute; z-index: 1; left: 5%; right: 5%; top: 8%; height: 30%;
+  overflow: hidden; border: var(--window-mullion) solid #34494b;
+  background: linear-gradient(180deg,#80d8dc 0%,#c2f0da 62%,#94d0a6 100%);
+  box-shadow: inset 0 0 18px #edfff566;
+}
+.glass-wall:before {
+  content:""; position:absolute; z-index:0; inset:0; pointer-events:none;
+  background:linear-gradient(155deg,#fff7c022,transparent 30% 60%,#fff8df33);
+}
+.window-grid {
+  position:absolute; z-index:1; inset:0; pointer-events:none;
+  background-image:
+    linear-gradient(90deg, transparent calc(25% - var(--window-mullion-half)), #34494b calc(25% - var(--window-mullion-half)) calc(25% + var(--window-mullion-half)), transparent calc(25% + var(--window-mullion-half)) calc(50% - var(--window-mullion-half)), #34494b calc(50% - var(--window-mullion-half)) calc(50% + var(--window-mullion-half)), transparent calc(50% + var(--window-mullion-half)) calc(75% - var(--window-mullion-half)), #34494b calc(75% - var(--window-mullion-half)) calc(75% + var(--window-mullion-half)), transparent calc(75% + var(--window-mullion-half))),
+    linear-gradient(180deg, transparent calc(50% - var(--window-mullion-half)), #34494b calc(50% - var(--window-mullion-half)) calc(50% + var(--window-mullion-half)), transparent calc(50% + var(--window-mullion-half)));
+}
+.side-frame { position:absolute; z-index:1; top:6%; bottom:0; width:5%; background:repeating-linear-gradient(0deg,#385150 0 3%,#bb7047 3.4% 4%,#527260 4.3% 14%); border-inline:5px solid #3c4b42; }
+.side-frame-left { left:0; } .side-frame-right { right:0; }
+.back-ledge {
+  position:absolute; z-index:1; left:5%; right:5%; top:35%; height:8%;
+  display:flex; justify-content:space-around; align-items:center;
+  border-top:7px solid #9c5841; border-bottom:8px solid #59362e;
+  background:linear-gradient(#cb8a68,#a7644d 45%,#754535 46% 100%);
+  box-shadow:0 7px 8px #34231d88;
+}
+.back-bench { width:14%; height:43%; border:4px solid #633c26; background:linear-gradient(#d49451 0 25%,#70412a 27% 100%); box-shadow:0 8px #563322; }
+.floor {
+  position:absolute; inset:43% 0 0;
+  background-color:#8e8996;
+  background-image:linear-gradient(90deg,transparent 96%,#55546755 97%),linear-gradient(0deg,transparent 94%,#55546766 95%),linear-gradient(135deg,#ffffff12 25%,transparent 25% 50%,#ffffff12 50% 75%,transparent 75%);
+  background-size:7.8% 12%,7.8% 12%,60px 60px;
+  border-top:5px solid #4c4d60;
+}
+.vine { position:absolute; z-index:2; top:6%; color:#477a3b; font-size:clamp(38px,7vw,95px); line-height:1; }
+.vine-left { left:-1%; } .vine-right { right:-1%; transform:scaleX(-1); }
+.scene-header {
+  position:absolute; z-index:5; inset:0 0 auto; height:8%; padding:0 3.5%;
+  display:flex; align-items:center; justify-content:space-between;
+  border:2px solid #543624; border-radius:5px;
+  background:#5a3827;
+}
+.brand { display:flex; align-items:center; gap:clamp(6px,1vw,14px); min-width:0; }
+.farm-mark { width:clamp(26px,3vw,40px); height:clamp(26px,3vw,40px); display:grid; place-items:center; border:1px solid #d1a96b; border-radius:7px; color:#fff0d0; background:#765139; font:400 clamp(16px,2vw,24px) "Orelega One",sans-serif; }
+.tree-mark { display:block; width:84%; height:84%; overflow:visible; }
+.tree-trunk { fill:#d8a265; stroke:#704128; stroke-width:.8; stroke-linejoin:round; }
+.tree-leaves { fill:#789b50; stroke:#456d3d; stroke-width:1; stroke-linejoin:round; }
+.tree-fruit { fill:#d65f50; stroke:#8b3c33; stroke-width:.65; }
+.tree-golden-fruit { fill:#f4c85a; stroke:#9b6b28; stroke-width:.65; }
+.tree-fruit-shine { fill:#fff0c8; }
+.scene-header h1 { margin:0; color:#fff0d0; font:400 clamp(20px,2.25vw,32px) "Orelega One",sans-serif; white-space:nowrap; }
+.coin-display { min-width:16%; height:74%; padding:0 2%; display:flex; justify-content:center; align-items:center; gap:8px; border:1px solid #96704b; border-radius:7px; background:#493126; color:#fff0d0; font:400 clamp(17px,1.6vw,22px) "Orelega One",sans-serif; }
+.coin-icon { position:relative; display:inline-block; flex:0 0 1.25em; width:1.25em; height:1.25em; border:1px solid #a56d2e; border-radius:50%; background:#d9a34d; }
+.coin-icon::after { content:""; position:absolute; inset:3px; border:1px solid #f6df9c; border-radius:50%; }
+.kiosk {
+  position:absolute; z-index:4; top:18%; width:20%; height:40%; padding:0; border:0; overflow:visible;
+  color:#fff0ce; background:transparent; cursor:pointer;
+}
+.shop-hotspot { left:2.5%; } .market-hotspot { right:2.5%; }
+.kiosk:focus-visible { outline:3px solid #ffe37a; outline-offset:4px; border-radius:8px; }
+.kiosk-sign {
+  position:absolute; z-index:3; top:0; left:9%; width:82%; height:29%; display:grid; place-items:center;
+  border:2px solid #633f28; border-radius:6px; color:#fff0d0;
+  background:#765038; box-shadow:0 2px #4b2e20;
+  font:400 clamp(13px,1.6vw,23px) "Orelega One",sans-serif;
+}
+.awning { position:absolute; top:27%; left:0; width:100%; height:26%; border:3px solid #63402c; border-radius:3px 5px 18px 18px; box-shadow:inset 0 -5px #603a2a; }
+.awning-green { background:repeating-linear-gradient(90deg,#5c9c69 0 16%,#f5ddad 16% 32%); }
+.awning-red { background:repeating-linear-gradient(90deg,#c9654b 0 16%,#f5ddad 16% 32%); }
+.kiosk-counter { position:absolute; top:52%; left:4%; right:4%; height:46%; border:4px solid #59341f; background:linear-gradient(#d39453 0 18%,#844a2b 20% 100%); box-shadow:inset 0 3px #efb36b; }
+.kiosk-products { position:absolute; z-index:2; bottom:2%; left:7%; right:7%; height:28%; display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:4px; padding:3px; border:3px solid #63371d; background:repeating-linear-gradient(0deg,#bf7a3e 0 8px,#8b4e28 9px 12px); }
+.kiosk-products > span { min-width:0; height:100%; display:grid; place-items:center; overflow:hidden; border:2px solid #63371d; background:#9a592f; }
+.kiosk-products img { display:block; width:70%; height:70%; object-fit:contain; }
+.seed-packet { position:relative; width:clamp(24px,2.4vw,36px); aspect-ratio:.78; display:grid; place-items:center; overflow:hidden; border:1px solid #b58b54; border-radius:3px 3px 5px 5px; background:#f3e5c7; box-shadow:0 2px 2px #3c261b66; }
+.seed-packet:before { content:""; position:absolute; z-index:1; inset:0 0 auto; height:20%; border-bottom:1px solid #b58b54; background:#e2c99a; }
+.seed-packet img { position:relative; z-index:2; width:64%; height:62%; margin-top:5px; object-fit:contain; }
+.plot-layer { position:absolute; inset:0; z-index:3; pointer-events:none; }
+.raised-bed {
+  --plot-gap: clamp(4px,.7vw,9px);
+  --plot-inset: clamp(6px,.8vw,12px);
+  position:absolute; top:37.5%; height:36%; width:25.5%;
+  display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); grid-template-rows:repeat(2,minmax(0,1fr)); gap:var(--plot-gap);
+  padding:var(--plot-inset); border:clamp(6px,.8vw,12px) solid #70401f; border-radius:8px;
+  background:linear-gradient(180deg,#a96634,#6e3a20 16%,#43271d 17%);
+  box-shadow:0 7px 0 #462618,0 11px 12px #29201d88,inset 0 3px #e39b55;
+  pointer-events:auto;
+}
+.raised-bed:after { content:""; position:absolute; z-index:2; left:-3%; right:-3%; bottom:-11%; height:13%; border:3px solid #5b321c; border-radius:3px; background:repeating-linear-gradient(0deg,#b9753d 0 25%,#7a4427 26% 36%); box-shadow:0 3px #3b2419; pointer-events:none; }
+.raised-bed:first-child { left:23.5%; } .raised-bed:last-child { right:23.5%; }
+.plot-button {
+  position:relative; z-index:1; min-width:0; min-height:0; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:1px; border:2px solid #59311f; border-radius:5px;
+  background:#62432f;
+  box-shadow:inset 0 1px #8e674a,0 1px #39271e;
+  color:#fff0cd; pointer-events:auto; cursor:pointer; transition:background-color .14s,transform .14s;
+}
+.plot-button:hover,.plot-button:focus-visible { outline:2px solid #ffe18a; outline-offset:-3px; background:#76563b; }
+.plot-button:active { transform:scale(.97); }
+.crop-icon { display:block; width:clamp(32px,4vw,52px); height:clamp(32px,4vw,52px); filter:none; }
+.crop-icon img { display:block; width:100%; height:100%; object-fit:contain; }
+.crop-icon.growth-seed { position:relative; width:1.55em; height:.58em; margin:.35em 0 .2em; border:2px solid #4a2c1c; border-top:0; border-radius:0 0 45% 45%; background:linear-gradient(180deg,#805137,#513020); font-size:clamp(16px,2.6vw,36px); filter:none; }
+.crop-icon.growth-seed i { position:absolute; left:31%; top:15%; width:.24em; height:.15em; border:1px solid #35251a; border-radius:50%; background:#e5c47b; transform:rotate(-24deg); }
+.crop-icon.growth-seed i+i { left:62%; top:35%; transform:rotate(22deg); }
+.crop-icon.growth-sprout img { transform:scale(1.08); }
+.crop-icon.growth-ready { transform:translateY(-1px); }
+.crop-status { margin-top:2px; padding:2px 5px; border:1px solid #806347; border-radius:5px; background:#f4e1b8; color:#392317; font-size:clamp(11px,1.15vw,16px); font-weight:700; white-space:nowrap; }
+.crop-status-seed { background:#d8bf97; }
+.crop-status-sprout { background:#cbe0ad; }
+.crop-status-ready { background:#f3cf68; color:#302018; border-color:#80551f; }
+.scene-hint { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; }
+.toast { position:absolute; z-index:12; left:50%; top:11%; transform:translateX(-50%); max-width:88%; margin:0; padding:12px 18px; border:1px solid #c6a665; border-radius:8px; background:#493126; color:#fff1d5; text-align:center; font-size:20px; font-weight:600; opacity:0; pointer-events:none; transition:opacity .18s; }
+.toast.show { opacity:1; }
+.inventory-layer {
+  position:absolute; z-index:6; left:16%; right:16%; bottom:1.2%; height:15%;
+  display:grid; grid-template-rows:auto minmax(0,1fr); gap:5px; padding:6px 8px;
+  border:2px solid #784321; border-radius:8px; background:#70472c;
+}
+.inventory-header { display:flex; align-items:center; justify-content:flex-start; min-height:23px; padding:0 4px; }
+.inventory-title { flex:none; margin:0; color:#fff0d0; font:400 clamp(20px,1.8vw,28px)/1.1 "Orelega One",sans-serif; }
+.inventory-slots { min-width:0; min-height:0; display:grid; grid-auto-flow:column; grid-auto-columns:calc((100% - 35px) / 6); grid-template-rows:minmax(0,1fr); gap:7px; overflow-x:auto; overflow-y:hidden; scrollbar-color:#bd8a55 #493126; scrollbar-width:thin; }
+.inventory-item { position:relative; min-width:0; min-height:0; padding:4px 4px 3px; display:grid; grid-template-rows:minmax(0,1fr) auto; justify-items:center; align-items:center; gap:2px; overflow:hidden; border:1px solid #78583b; border-radius:4px; background:#493126; color:#fff0d2; }
+.seed-item { width:100%; font:inherit; cursor:pointer; }
+.seed-item:hover { background:#563a2b; }
+.seed-item.selected,.seed-item:focus-visible { outline:2px solid #f1cf75; outline-offset:-2px; }
+.inventory-item-name { width:100%; overflow:hidden; color:#fff0d2; font:400 clamp(14px,1.15vw,17px)/1.1 "Orelega One",sans-serif; text-align:center; text-overflow:ellipsis; white-space:nowrap; }
+.inventory-amount { position:absolute; top:3px; right:5px; min-width:21px; padding:2px 4px; border-radius:10px; background:#3c2920; color:#fff0d2; font:400 clamp(13px,1vw,16px)/1.1 "Orelega One",sans-serif; text-align:center; }
+.empty-slot { border-color:#896648; background:#61412d; }
+.seed-packet-icon {
+  position:relative; width:clamp(34px,3.1vw,44px); aspect-ratio:.78; margin:auto;
+  display:grid; place-items:center; overflow:hidden; border:1px solid #b58b54; border-radius:3px 3px 5px 5px; background:#f3e5c7;
+}
+.seed-packet-icon::before { content:""; position:absolute; inset:0 0 auto; height:18%; border-bottom:1px solid #b58b54; background:#e2c99a; }
+.seed-packet-icon img { position:relative; z-index:1; width:64%; height:64%; margin-top:5px; object-fit:contain; }
+.harvest-icon { width:clamp(36px,3.2vw,46px); aspect-ratio:1; margin:auto; display:grid; place-items:center; }
+.harvest-icon img { width:100%; height:100%; object-fit:contain; }
+.modal-backdrop { position:absolute; z-index:10; inset:0; display:grid; place-items:center; padding:5%; background:#172019c9; }
+.modal-backdrop[hidden] { display:none; }
+.modal-panel { position:relative; width:min(600px,94%); max-height:88%; overflow:auto; padding:24px; border:0; border-radius:5px; background:#fff8e9; color:#3a241a; box-shadow:none; }
+.modal-panel h2 { margin:0 44px 16px 0; color:#512d1d; font:400 clamp(28px,2.7vw,36px)/1.1 "Orelega One",sans-serif; }
+.modal-close { position:absolute; top:8px; right:8px; width:40px; height:40px; border:0; border-radius:6px; background:transparent; color:#705238; font-size:30px; line-height:1; cursor:pointer; }
+.modal-close:hover,.modal-close:focus-visible { background:#efe4d1; }
+.welcome-copy { margin:0 0 18px; color:#775c45; font-size:19px; }
+.welcome-form { display:grid; gap:14px; }
+.welcome-field { display:grid; gap:6px; color:#512d1d; font-size:18px; }
+.welcome-input { width:100%; min-height:48px; padding:9px 12px; border:1px solid #bca27b; border-radius:6px; background:#fffdf6; color:#39251a; font:inherit; }
+.welcome-input:focus-visible { outline:3px solid #8da969; outline-offset:1px; border-color:#5b7b4c; }
+.welcome-start { margin-top:6px; }
+.seed-list,.harvest-list { display:grid; gap:0; border-top:1px solid #d5c09c; }
+.seed-row,.harvest-row { width:100%; min-height:72px; display:grid; grid-template-columns:52px 1fr auto; align-items:center; gap:12px; padding:10px 4px; border:0; border-bottom:1px solid #d5c09c; border-radius:0; background:transparent; color:#39251a; text-align:left; }
+.harvest-row { grid-template-columns:52px minmax(0,1fr) auto auto; }
+.seed-row { cursor:pointer; } .seed-row:disabled { opacity:.5; cursor:not-allowed; }
+.seed-row:not(:disabled):hover { background:#f3ead9; }
+.market-order { display:grid; grid-template-columns:1fr auto; align-items:center; gap:3px 14px; margin:0 0 14px; padding:11px 14px; border-left:5px solid #5b7b4c; background:#eee5d3; color:#39251a; font-size:17px; }
+.market-order strong { font-size:19px; }
+.market-order b { grid-column:2; grid-row:1 / span 2; color:#527344; font-size:19px; white-space:nowrap; }
+.row-icon { width:48px; height:48px; object-fit:contain; text-align:center; }
+.row-name { font-size:22px; font-weight:700; } .row-detail { color:#775c45; font-size:19px; }
+.row-price { display:flex; align-items:center; gap:8px; color:#764b1f; font-size:21px; font-weight:700; white-space:nowrap; }
+.sell-one-button { padding:8px 11px; border:0; border-radius:5px; background:#5b7b4c; color:#fff8e9; font-size:16px; white-space:nowrap; cursor:pointer; }
+.sell-one-button:hover,.sell-one-button:focus-visible { background:#49663d; }
+.coin-dot { display:inline-block; width:15px; height:15px; border:1px solid #a5681f; border-radius:50%; background:#d9a34d; }
+.modal-empty { padding:26px 8px; color:#775c45; text-align:center; font-size:18px; }
+.sell-all-button { display:block; min-width:180px; margin:18px auto 0; padding:13px 24px; border:0; border-radius:7px; background:#5b7b4c; color:#fff8e9; font-size:18px; font-weight:700; cursor:pointer; }
+.sell-all-button:disabled { opacity:.45; cursor:not-allowed; }
+.win-content { text-align:center; } .win-content h3 { margin:8px; font-size:1.3em; }
+.page-footer { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 2px 0; color:#e6ebd9; font-size:15px; }
+.reset-button { border:1px solid #bba67b; border-radius:6px; padding:7px 12px; background:#493d2d; color:#fff0d0; cursor:pointer; font-weight:600; }
+@media (min-width:651px) and (max-width:1100px) {
+ .game-scene { aspect-ratio:1.65 / 1; }
+ .inventory-layer { height:19%; }
+ .inventory-header { min-height:20px; }
+ .inventory-title { font-size:clamp(20px,2.4vw,25px); }
+ .seed-packet-icon,.harvest-icon { width:clamp(26px,3.6vw,38px); }
+ .inventory-item-name { font-size:clamp(13px,1.35vw,15px); }
+}
+@media(max-width:650px) {
+ body { padding:5px; }
+ .game-scene { min-height:460px; aspect-ratio:1.15 / 1; }
+ .scene-header { height:9%; }
+ .glass-wall { height:24%; }
+ .back-ledge { top:30%; height:7%; }
+ .floor { inset-block-start:37%; }
+ .kiosk { top:17%; width:17%; height:34%; }
+ .kiosk-sign { left:4%; width:92%; font-size:clamp(10px,2.4vw,14px); }
+ .shop-hotspot { left:1.5%; } .market-hotspot { right:1.5%; }
+ .raised-bed { top:35.5%; height:27.5%; width:30%; --plot-gap:clamp(3px,1vw,5px); --plot-inset:clamp(4px,1.2vw,6px); }
+ .raised-bed:first-child { left:19.5%; } .raised-bed:last-child { right:19.5%; }
+ .kiosk-products { left:7%; right:7%; gap:2px; padding:2px; }
+ .seed-packet { width:clamp(12px,4vw,22px); }
+ .inventory-layer { left:4%; right:4%; bottom:2%; height:20%; padding:5px; gap:3px; }
+ .inventory-header { min-height:20px; padding:0 2px; }
+ .inventory-title { font-size:clamp(18px,4.8vw,23px); }
+ .inventory-slots { grid-auto-columns:calc((100% - 20px) / 6); gap:4px; }
+ .inventory-item { padding:2px 1px; gap:1px; }
+ .inventory-item-name { font-size:clamp(10px,2.8vw,13px); }
+ .seed-packet-icon,.harvest-icon { width:clamp(20px,5.6vw,27px); }
+ .inventory-amount { top:1px; right:2px; min-width:16px; padding:1px 3px; font-size:clamp(10px,2.8vw,13px); }
+ .modal-panel { padding:20px 16px; }
+ .modal-panel h2 { font-size:27px; }
+ .welcome-copy { font-size:17px; }
+ .welcome-field { font-size:16px; }
+ .seed-row,.harvest-row { min-height:62px; grid-template-columns:44px 1fr auto; gap:8px; padding:8px 2px; }
+ .harvest-row { grid-template-columns:38px minmax(0,1fr) auto auto; gap:5px; }
+ .row-icon { width:40px; height:40px; }
+ .row-name { font-size:19px; }
+ .row-detail { font-size:16px; }
+ .row-price { gap:5px; font-size:18px; }
+ .sell-one-button { padding:6px 7px; font-size:14px; }
+ .market-order { gap:3px 8px; padding:9px 10px; font-size:15px; }
+ .market-order strong,.market-order b { font-size:16px; }
+ .page-footer { font-size:13px; }
+}

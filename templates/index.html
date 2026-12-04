@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#33231e">
+  <title>Grandpa's Garden</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=18) }}">
+</head>
+<body>
+  <main class="page-shell">
+    <section class="game-scene" id="gameScene" aria-label="Grandpa's greenhouse garden">
+      <div class="greenhouse" aria-hidden="true">
+        <div class="roof-beam"></div>
+        <div class="glass-wall">
+          <div class="window-grid"></div>
+        </div>
+        <div class="side-frame side-frame-left"></div>
+        <div class="side-frame side-frame-right"></div>
+        <div class="back-ledge">
+          <div class="back-bench"></div>
+        </div>
+        <div class="floor"></div>
+        <div class="vine vine-left">❧</div>
+        <div class="vine vine-right">❧</div>
+      </div>
+
+      <header class="scene-header">
+        <div class="brand"><span class="farm-mark" aria-hidden="true"><svg class="tree-mark" viewBox="0 0 40 40"><path class="tree-trunk" d="M17 36h6l-1-11h-4z"/><path class="tree-leaves" d="M19.7 4C15 4 11.5 7.5 11.5 12c-4-.6-7.4 2.4-7.4 6.2 0 3.2 2.5 5.8 5.7 6.2.6 3.3 3.3 5.7 6.5 5.7 1.5 0 2.8-.5 3.9-1.3 1.1.9 2.5 1.4 4 1.4 3.4 0 6.2-2.5 6.6-5.8 3.1-.7 5.2-3.3 5.2-6.5 0-3.9-3.2-7-7.1-7.1C28 6.8 24.3 4 19.7 4z"/><circle class="tree-fruit" cx="13" cy="17" r="1.7"/><circle class="tree-fruit" cx="27" cy="15" r="1.7"/><circle class="tree-golden-fruit" cx="25" cy="23" r="2"/><circle class="tree-fruit-shine" cx="12.5" cy="16.5" r=".55"/><circle class="tree-fruit-shine" cx="26.5" cy="14.5" r=".55"/></svg></span><h1 id="gardenTitle">Grandpa's Garden</h1></div>
+        <div class="coin-display" aria-live="polite"><span class="coin-icon" aria-hidden="true"></span><span>Coins:</span><strong id="coinCount">100</strong></div>
+      </header>
+
+      <button class="kiosk shop-hotspot" id="buyHotspot" aria-label="Open seed shop">
+        <span class="kiosk-sign">Buy seeds</span>
+        <span class="awning awning-red"></span>
+        <span class="kiosk-counter"></span>
+        <span class="kiosk-products seed-products"><span><span class="seed-packet"><img src="static/images/emoji/tomato.png" alt=""></span></span><span><span class="seed-packet"><img src="static/images/emoji/carrot.png" alt=""></span></span><span><span class="seed-packet"><img src="static/images/emoji/lettuce.png" alt=""></span></span></span>
+      </button>
+
+      <button class="kiosk market-hotspot" id="sellHotspot" aria-label="Open market to sell harvest">
+        <span class="kiosk-sign">Sell harvest</span>
+        <span class="awning awning-green"></span>
+        <span class="kiosk-counter"></span>
+        <span class="kiosk-products"><span><img src="static/images/emoji/tomato.png" alt=""></span><span><img src="static/images/emoji/carrot.png" alt=""></span><span><img src="static/images/emoji/lettuce.png" alt=""></span></span>
+      </button>
+
+      <div class="plot-layer" id="plotLayer" aria-label="Garden plots"></div>
+      <p class="scene-hint" id="sceneHint" aria-live="polite">Select a seed, then tap a plot.</p>
+      <p class="toast" id="toast" role="status" aria-live="polite"></p>
+
+      <div class="inventory-layer" id="inventoryLayer" aria-label="Inventory"></div>
+
+      <div class="modal-backdrop" id="modalBackdrop" hidden>
+        <section class="modal-panel" id="modalPanel" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+          <button class="modal-close" id="closeModal" aria-label="Close">×</button>
+          <h2 id="modalTitle"></h2>
+          <div id="modalContent"></div>
+        </section>
+      </div>
+    </section>
+    <footer class="page-footer">
+      <span>Your progress is saved automatically.</span>
+      <button class="reset-button" id="resetGame" type="button">Start over</button>
+    </footer>
+  </main>
+  <script src="{{ url_for('static', filename='game.js', v=15) }}" defer></script>
+</body>
+</html>
