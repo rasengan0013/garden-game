@@ -1,71 +1,42 @@
-from __future__ import annotations
-
 import json
 import time
 from pathlib import Path
 from threading import Lock
 
-from flask import Flask, jsonify, render_template, request
+from flask import Flask, jsonify, request, send_file
 
 
-BASE_DIR = Path(__file__).resolve().parent
+# Project folders and the server-side save file.
+BASE_DIR = Path(__file__).parent
 DATA_DIR = BASE_DIR / "data"
 STATE_FILE = DATA_DIR / "game_state.json"
 STATE_LOCK = Lock()
 
+# Crop prices, grow times, and repeat harvests.
 CATALOG = {
-    "carrot": {
-        "name": "Carrot",
-        "seed_price": 10,
-        "sell_price": 30,
-        "grow_seconds": 45,
-        "harvests": 1,
-    },
-    "lettuce": {
-        "name": "Lettuce",
-        "seed_price": 35,
-        "sell_price": 55,
-        "grow_seconds": 75,
-        "harvests": 2,
-    },
-    "tomato": {
-        "name": "Tomato",
-        "seed_price": 90,
-        "sell_price": 125,
-        "grow_seconds": 110,
-        "harvests": 2,
-    },
-    "strawberry": {
-        "name": "Strawberry bush",
-        "seed_price": 220,
-        "sell_price": 200,
-        "grow_seconds": 150,
-        "harvests": 3,
-    },
-    "golden_apple": {
-        "name": "Golden Apple seed",
-        "seed_price": 10000,
-        "sell_price": 0,
-        "grow_seconds": 120,
-        "harvests": 1,
-    },
+    "carrot": {"name": "Carrot", "price": 10, "sale": 30, "time": 45, "harvests": 1},
+    "lettuce": {"name": "Lettuce", "price": 35, "sale": 55, "time": 75, "harvests": 2},
+    "tomato": {"name": "Tomato", "price": 90, "sale": 125, "time": 110, "harvests": 2},
+    "strawberry": {"name": "Strawberry bush", "price": 220, "sale": 200, "time": 150, "harvests": 3},
+    "golden_apple": {"name": "Golden Apple seed", "price": 10000, "sale": 0, "time": 120, "harvests": 1},
 }
-MARKET_ORDERS = [
-    {"crop_id": "carrot", "quantity": 4, "reward": 50},
-    {"crop_id": "lettuce", "quantity": 4, "reward": 100},
-    {"crop_id": "tomato", "quantity": 4, "reward": 160},
-    {"crop_id": "strawberry", "quantity": 3, "reward": 240},
+ORDERS = [
+    {"crop": "carrot", "amount": 4, "bonus": 50},
+    {"crop": "lettuce", "amount": 4, "bonus": 100},
+    {"crop": "tomato", "amount": 4, "bonus": 160},
+    {"crop": "strawberry", "amount": 3, "bonus": 240},
 ]
 
 app = Flask(__name__)
 
 
-def new_state() -> dict:
+# Create a fresh save, or load and update the existing JSON save.
+def new_game():
     return {
         "coins": 100,
         "seeds": {crop_id: 0 for crop_id in CATALOG},
         "harvest": {},
-        "plots": [None for _ in range(12)],
+        "plots": [None] * 12,
         "market_order_index": 0,
         "market_order_progress": 0,
         "setup_complete": False,
@@ -75,217 +46,177 @@ def new_state() -> dict:
     }
 
 
-def read_state() -> dict:
+def load_game():
+    """Load the save and fill in fields added by newer versions of the game."""
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     if not STATE_FILE.exists():
-        state = new_state()
-        write_state(state)
-        return state
+        return new_game()
     try:
-        state = json.loads(STATE_FILE.read_text(encoding="utf-8"))
-        if len(state.get("plots", [])) != 12:
-            raise ValueError("Invalid garden plot count")
-        for crop_id in CATALOG:
-            state.setdefault("seeds", {}).setdefault(crop_id, 0)
-        state.setdefault("harvest", {})
-        state.setdefault("market_order_index", 0)
-        state.setdefault("market_order_progress", 0)
-        state.setdefault("setup_complete", False)
-        state.setdefault("garden_name", "")
-        state.setdefault("gardener_name", "")
-        state.setdefault("won", False)
-        return state
-    except (OSError, json.JSONDecodeError, ValueError):
-        state = new_state()
-        write_state(state)
-        return state
+        game = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return new_game()
+
+    defaults = new_game()
+    for key, value in defaults.items():
+        game.setdefault(key, value)
+    game["seeds"] = {**defaults["seeds"], **(game["seeds"] if isinstance(game["seeds"], dict) else {})}
+    if not isinstance(game["harvest"], dict):
+        game["harvest"] = {}
+    if not isinstance(game["plots"], list) or len(game["plots"]) != 12:
+        game["plots"] = [None] * 12
+    return game
 
 
-def write_state(state: dict) -> None:
+def save_game(game):
     DATA_DIR.mkdir(parents=True, exist_ok=True)
-    temporary_file = STATE_FILE.with_suffix(".tmp")
-    temporary_file.write_text(json.dumps(state, indent=2), encoding="utf-8")
-    temporary_file.replace(STATE_FILE)
+    temp_file = STATE_FILE.with_suffix(".tmp")
+    temp_file.write_text(json.dumps(game, indent=2), encoding="utf-8")
+    temp_file.replace(STATE_FILE)
 
 
-def response(state: dict, status: int = 200):
-    return jsonify({"state": state, "catalog": CATALOG, "marketOrders": MARKET_ORDERS}), status
+# Keep API responses in one consistent JSON format.
+def game_reply(game, **extra):
+    result = {"state": game, "catalog": CATALOG, "marketOrders": ORDERS}
+    result.update(extra)
+    return jsonify(result)
 
 
-def error(message: str, status: int = 400):
+def error(message, status=400):
     return jsonify({"error": message}), status
 
 
+def valid_plot(index):
+    return isinstance(index, int) and not isinstance(index, bool) and 0 <= index < 12
+
+
+# Page and JSON API routes.
 @app.get("/")
 def home():
-    return render_template("index.html")
+    return send_file(BASE_DIR / "offline.html")
 
 
 @app.get("/api/state")
 def get_state():
     with STATE_LOCK:
-        return response(read_state())
+        game = load_game()
+        save_game(game)
+        return game_reply(game)
 
 
-@app.post("/api/setup")
-def setup_garden():
-    body = request.get_json(silent=True) or {}
-    garden_name = body.get("gardenName")
-    gardener_name = body.get("gardenerName", "")
-    if not isinstance(garden_name, str) or not garden_name.strip():
-        return error("Enter a name for your garden.")
-    if not isinstance(gardener_name, str):
-        gardener_name = ""
-    garden_name = garden_name.strip()[:28]
-    gardener_name = gardener_name.strip()[:20] or "Gardener"
+@app.post("/api/action")
+def game_action():
+    # Every action arrives as JSON and is checked here before changing the save.
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict):
+        return error("Send the game action as JSON.")
+
+    action = data.get("action")
     with STATE_LOCK:
-        state = read_state()
-        state["garden_name"] = garden_name
-        state["gardener_name"] = gardener_name
-        state["setup_complete"] = True
-        write_state(state)
-        return response(state)
+        game = load_game()
+        extra = {}
 
+        if action == "setup":
+            garden = data.get("gardenName", "")
+            gardener = data.get("gardenerName", "")
+            if not isinstance(garden, str) or not garden.strip():
+                return error("Enter a name for your garden.")
+            game["garden_name"] = garden.strip()[:28]
+            game["gardener_name"] = gardener.strip()[:20] if isinstance(gardener, str) else ""
+            game["setup_complete"] = True
 
-@app.post("/api/buy")
-def buy_seed():
-    body = request.get_json(silent=True) or {}
-    crop_id = body.get("cropId")
-    if crop_id not in CATALOG:
-        return error("That seed is not available.")
-    with STATE_LOCK:
-        state = read_state()
-        if state["won"]:
-            return error("The garden is complete. Start a new game to play again.")
-        price = CATALOG[crop_id]["seed_price"]
-        if state["coins"] < price:
-            return error(f"You need {price} coins for this seed.")
-        state["coins"] -= price
-        state["seeds"][crop_id] += 1
-        write_state(state)
-        return response(state)
+        elif action == "reset":
+            fresh = new_game()
+            fresh["setup_complete"] = game["setup_complete"]
+            fresh["garden_name"] = game["garden_name"]
+            fresh["gardener_name"] = game["gardener_name"]
+            game = fresh
 
-
-@app.post("/api/plant")
-def plant_seed():
-    body = request.get_json(silent=True) or {}
-    crop_id = body.get("cropId")
-    plot_index = body.get("plotIndex")
-    if crop_id not in CATALOG or not isinstance(plot_index, int) or not 0 <= plot_index < 12:
-        return error("Choose a seed and a valid empty plot.")
-    with STATE_LOCK:
-        state = read_state()
-        if state["won"]:
-            return error("The garden is complete. Start a new game to play again.")
-        if state["plots"][plot_index] is not None:
-            return error("That plot is already occupied.")
-        if state["seeds"].get(crop_id, 0) < 1:
-            return error("You do not have that seed in your inventory.")
-        state["seeds"][crop_id] -= 1
-        state["plots"][plot_index] = {
-            "crop_id": crop_id,
-            "harvests_left": CATALOG[crop_id]["harvests"],
-            "ready_at": time.time() + CATALOG[crop_id]["grow_seconds"],
-        }
-        write_state(state)
-        return response(state)
-
-
-@app.post("/api/harvest")
-def harvest_plot():
-    body = request.get_json(silent=True) or {}
-    plot_index = body.get("plotIndex")
-    if not isinstance(plot_index, int) or not 0 <= plot_index < 12:
-        return error("Choose a valid plot.")
-    with STATE_LOCK:
-        state = read_state()
-        plot = state["plots"][plot_index]
-        if plot is None:
-            return error("This plot is empty.")
-        if time.time() < plot["ready_at"]:
-            return error("This plant is still growing.")
-        crop_id = plot["crop_id"]
-        if crop_id == "golden_apple":
-            state["harvest"][crop_id] = state["harvest"].get(crop_id, 0) + 1
-            state["plots"][plot_index] = None
-            state["won"] = True
-            write_state(state)
-            return response(state)
-        state["harvest"][crop_id] = state["harvest"].get(crop_id, 0) + 1
-        plot["harvests_left"] -= 1
-        if plot["harvests_left"] > 0:
-            plot["ready_at"] = time.time() + CATALOG[crop_id]["grow_seconds"]
         else:
-            state["plots"][plot_index] = None
-        write_state(state)
-        return response(state)
+            if not game["setup_complete"]:
+                return error("Name your garden first.")
+            if game["won"]:
+                return error("The garden is complete. Start a new game to play again.")
 
+            crop_id = data.get("cropId")
+            if action == "buy":
+                if crop_id not in CATALOG:
+                    return error("That seed is not available.")
+                price = CATALOG[crop_id]["price"]
+                if game["coins"] < price:
+                    return error("You do not have enough coins.")
+                game["coins"] -= price
+                game["seeds"][crop_id] += 1
 
-@app.post("/api/sell")
-def sell_all():
-    body = request.get_json(silent=True) or {}
-    single_crop_id = body.get("cropId")
-    quantity = body.get("quantity", 1)
-    if single_crop_id is not None:
-        if single_crop_id not in CATALOG or CATALOG[single_crop_id]["sell_price"] <= 0:
-            return error("That crop cannot be sold.")
-        if not isinstance(quantity, int) or quantity < 1:
-            return error("Choose a valid quantity.")
-    with STATE_LOCK:
-        state = read_state()
-        if state["won"]:
-            return error("The garden is complete.")
-        order_index = state["market_order_index"] % len(MARKET_ORDERS)
-        order = MARKET_ORDERS[order_index]
-        if single_crop_id is not None:
-            available = state["harvest"].get(single_crop_id, 0)
-            if available < quantity:
-                return error("There is not enough harvest to sell.")
-            total = quantity * CATALOG[single_crop_id]["sell_price"]
-            order_quantity = quantity if single_crop_id == order["crop_id"] else 0
-            state["harvest"][single_crop_id] -= quantity
-            if state["harvest"][single_crop_id] == 0:
-                del state["harvest"][single_crop_id]
-        else:
-            total = sum(
-                amount * CATALOG[crop_id]["sell_price"]
-                for crop_id, amount in state["harvest"].items()
-                if crop_id in CATALOG
-            )
-            order_quantity = state["harvest"].get(order["crop_id"], 0)
-            state["harvest"] = {}
-        if total <= 0:
-            return error("There is no harvest to sell yet.")
-        delivered = min(
-            max(0, order["quantity"] - state["market_order_progress"]),
-            order_quantity,
-        )
-        state["market_order_progress"] += delivered
-        order_bonus = order["reward"] if state["market_order_progress"] >= order["quantity"] else 0
-        if order_bonus:
-            state["market_order_index"] = (order_index + 1) % len(MARKET_ORDERS)
-            state["market_order_progress"] = 0
-        state["coins"] += total + order_bonus
-        write_state(state)
-        return jsonify({
-            "state": state,
-            "catalog": CATALOG,
-            "marketOrders": MARKET_ORDERS,
-            "sold": total,
-            "orderBonus": order_bonus,
-        })
+            elif action == "plant":
+                index = data.get("plotIndex")
+                if crop_id not in CATALOG or not valid_plot(index):
+                    return error("Choose a seed and an empty plot.")
+                if game["plots"][index] is not None:
+                    return error("That plot is already occupied.")
+                if game["seeds"].get(crop_id, 0) < 1:
+                    return error("You do not have that seed.")
+                game["seeds"][crop_id] -= 1
+                game["plots"][index] = {
+                    "crop_id": crop_id,
+                    "harvests_left": CATALOG[crop_id]["harvests"],
+                    "ready_at": time.time() + CATALOG[crop_id]["time"],
+                }
 
+            elif action == "harvest":
+                index = data.get("plotIndex")
+                if not valid_plot(index) or game["plots"][index] is None:
+                    return error("Choose a planted plot.")
+                plant = game["plots"][index]
+                if time.time() < plant["ready_at"]:
+                    return error("This plant is still growing.")
+                crop_id = plant["crop_id"]
+                game["harvest"][crop_id] = game["harvest"].get(crop_id, 0) + 1
+                if crop_id == "golden_apple":
+                    game["plots"][index] = None
+                    game["won"] = True
+                elif plant["harvests_left"] > 1:
+                    plant["harvests_left"] -= 1
+                    plant["ready_at"] = time.time() + CATALOG[crop_id]["time"]
+                else:
+                    game["plots"][index] = None
 
-@app.post("/api/reset")
-def reset_game():
-    with STATE_LOCK:
-        previous = read_state()
-        state = new_state()
-        state["setup_complete"] = previous["setup_complete"]
-        state["garden_name"] = previous["garden_name"]
-        state["gardener_name"] = previous["gardener_name"]
-        write_state(state)
-        return response(state)
+            elif action == "sell":
+                order_index = game["market_order_index"] % len(ORDERS)
+                order = ORDERS[order_index]
+                sold = 0
+                delivered = 0
+                if crop_id is not None:
+                    if crop_id not in CATALOG or CATALOG[crop_id]["sale"] <= 0:
+                        return error("That crop cannot be sold.")
+                    if game["harvest"].get(crop_id, 0) < 1:
+                        return error("You do not have that harvest.")
+                    sold = CATALOG[crop_id]["sale"]
+                    game["harvest"][crop_id] -= 1
+                    delivered = 1 if crop_id == order["crop"] else 0
+                else:
+                    for item_id, amount in game["harvest"].items():
+                        sold += amount * CATALOG[item_id]["sale"]
+                    delivered = game["harvest"].get(order["crop"], 0)
+                    if sold > 0:
+                        game["harvest"] = {}
+                if sold <= 0:
+                    return error("No harvest to sell yet.")
+
+                needed = order["amount"] - game["market_order_progress"]
+                game["market_order_progress"] += min(needed, delivered)
+                bonus = 0
+                if game["market_order_progress"] >= order["amount"]:
+                    bonus = order["bonus"]
+                    game["market_order_index"] += 1
+                    game["market_order_progress"] = 0
+                game["coins"] += sold + bonus
+                extra = {"sold": sold, "orderBonus": bonus}
+
+            else:
+                return error("Unknown game action.")
+
+        save_game(game)
+        return game_reply(game, **extra)
 
 
 if __name__ == "__main__":

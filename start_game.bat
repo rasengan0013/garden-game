@@ -1,5 +1,5 @@
 @echo off
-setlocal
+rem Start the local Flask server.
 cd /d "%~dp0"
 where py >nul 2>nul
 if errorlevel 1 (
@@ -7,5 +7,5 @@ if errorlevel 1 (
 ) else (
   py -3 app.py
 )
-if errorlevel 1 echo If Flask is missing, install it with: python -m pip install -r requirements.txt
+if errorlevel 1 echo Install Python 3 and Flask, then run: py -3 -m pip install -r requirements.txt
 pause
