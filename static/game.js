@@ -13,7 +13,7 @@ async function loadPage() {
     if (!response.ok) throw new Error(result.error || "Could not load the game.");
     game = result.state;
     crops = result.catalog;
-    cropIds = Object.keys(crops);
+    cropIds = Object.keys(crops).sort((a, b) => crops[a].price - crops[b].price);
     orders = result.marketOrders;
     draw();
   } catch (error) {
