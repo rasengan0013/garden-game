@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <g stroke="#435b3a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 49V26m-1 18L17 35m15 8 15-12" fill="none"/>
+    <path fill="#71944e" d="M30 34C17 35 12 27 14 18c9-1 15 4 18 13zm4-5c1-12 8-18 19-16 2 9-4 16-18 19z"/>
+    <path fill="#88a956" d="M29 43c-11 3-17-2-17-10 8-3 15 0 19 7zm7 2c7-8 15-9 21-4-4 8-11 10-21 7z"/>
+  </g>
+  <defs>
+    <g id="berry" stroke="#493628" stroke-width="2.5" stroke-linejoin="round">
+      <path fill="#d95145" d="M20 9C10 1 1 8 4 18c2 8 10 18 16 22 7-5 15-15 16-23 2-10-8-16-16-8z"/>
+      <path fill="#668849" d="m20 11-2-8-5 6-6-4 3 8-7 1 8 4 5-3 5 3 5-5 7 2-4-7-1-7-6 5z"/>
+      <g fill="#f2c77d" stroke="none"><circle cx="13" cy="17" r="1"/><circle cx="23" cy="18" r="1"/><circle cx="18" cy="26" r="1"/></g>
+    </g>
+  </defs>
+  <use href="#berry" transform="translate(8 30) scale(.48)"/>
+  <use href="#berry" transform="translate(40 30) scale(.48)"/>
+</svg>

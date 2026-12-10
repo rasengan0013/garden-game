@@ -29,11 +29,11 @@ Open `http://127.0.0.1:5000` in your browser. You can also double-click `start_g
 2. Buy seeds from the left shop.
 3. Select a seed in the inventory and click an empty soil plot.
 4. Wait for the seed, sprout, and ripe crop stages.
-5. Harvest crops. Lettuce, tomato, and strawberry bushes grow back after picking.
+5. Pick ripe crops from the plant. Lettuce, tomato, and strawberry show all their produce at once; each picked item is ready immediately.
 6. Sell one crop or the whole harvest at the right market. Complete market orders for bonus coins.
 7. Buy and grow the Golden Apple to finish Grandpa's dream.
 
-The game has 12 plots, five seed types, growth timers, a six-slot wide inventory, repeat harvests, single-item and full-inventory sales, and rotating market orders. The server saves the coins, seeds, harvest, plots, and garden name in `data/game_state.json`. That file is created the first time the game starts and is kept out of Git so each copy gets its own save.
+The game has 12 plots, five seed types, growth timers, a six-slot wide inventory, multiple fruits per plant, single-item and full-inventory sales, and rotating market orders. The server saves the coins, seeds, harvest, plots, and garden name in `data/game_state.json`. That file is created the first time the game starts and is kept out of Git so each copy gets its own save.
 
 ## Technologies and structure
 
@@ -56,10 +56,10 @@ The game does not need an external data service. Crop details and market orders 
 
 ## Crop prices
 
-| Crop | Seed cost | Growth time | Harvests per planting | Sale value per harvest |
+| Crop | Seed cost | Growth time | Fruit per plant | Sale value per fruit |
 |---|---:|---:|---:|---:|
-| Carrot | 10 | 20 sec | 1 | 55 |
-| Lettuce | 35 | 35 sec | 2 | 110 |
-| Tomato | 90 | 50 sec | 2 | 220 |
-| Strawberry bush | 220 | 1 min 5 sec | 3 | 400 |
+| Carrot | 10 | 45 sec | 1 | 55 |
+| Lettuce | 35 | 1 min 15 sec | 2 | 110 |
+| Tomato | 90 | 1 min 50 sec | 2 | 220 |
+| Strawberry bush | 220 | 2 min 30 sec | 3 | 400 |
 | Golden Apple | 10,000 | 30 sec | 1, final crop | — |

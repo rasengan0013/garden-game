@@ -13,13 +13,13 @@ DATA_DIR = Path(os.environ.get("GARDEN_DATA_DIR", BASE_DIR / "data"))
 STATE_FILE = DATA_DIR / "game_state.json"
 STATE_LOCK = Lock()
 
-# Crop prices, grow times, and repeat harvests.
+# Crop prices, first growth times, and fruit per plant.
 CATALOG = {
-    "carrot": {"name": "Carrot", "price": 10, "sale": 55, "time": 20, "harvests": 1},
-    "lettuce": {"name": "Lettuce", "price": 35, "sale": 110, "time": 35, "harvests": 2},
-    "tomato": {"name": "Tomato", "price": 90, "sale": 220, "time": 50, "harvests": 2},
-    "strawberry": {"name": "Strawberry bush", "price": 220, "sale": 400, "time": 65, "harvests": 3},
-    "golden_apple": {"name": "Golden Apple seed", "price": 10000, "sale": 0, "time": 30, "harvests": 1},
+    "carrot": {"name": "Carrot", "price": 10, "sale": 55, "time": 45, "fruit_count": 1},
+    "lettuce": {"name": "Lettuce", "price": 35, "sale": 110, "time": 75, "fruit_count": 2},
+    "tomato": {"name": "Tomato", "price": 90, "sale": 220, "time": 110, "fruit_count": 2},
+    "strawberry": {"name": "Strawberry bush", "price": 220, "sale": 400, "time": 150, "fruit_count": 3},
+    "golden_apple": {"name": "Golden Apple seed", "price": 10000, "sale": 0, "time": 30, "fruit_count": 1},
 }
 ORDERS = [
     {"crop": "carrot", "amount": 4, "bonus": 50},
@@ -155,7 +155,7 @@ def game_action():
                 game["seeds"][crop_id] -= 1
                 game["plots"][index] = {
                     "crop_id": crop_id,
-                    "harvests_left": CATALOG[crop_id]["harvests"],
+                    "harvests_left": CATALOG[crop_id]["fruit_count"],
                     "ready_at": time.time() + CATALOG[crop_id]["time"],
                 }
 
@@ -173,7 +173,6 @@ def game_action():
                     game["won"] = True
                 elif plant["harvests_left"] > 1:
                     plant["harvests_left"] -= 1
-                    plant["ready_at"] = time.time() + CATALOG[crop_id]["time"]
                 else:
                     game["plots"][index] = None
 

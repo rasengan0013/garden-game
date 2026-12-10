@@ -78,9 +78,10 @@ function drawPlots() {
       const index = bed * 6 + cell, plot = game.plots[index];
       const plantStage = plot ? stage(plot) : "empty";
       let plant = "";
-      if (plot && plantStage === "seed") plant = '<span class="crop-icon"><img src="' + icon("seed") + '" alt=""></span>';
       if (plot && plantStage !== "seed") {
-        const id = plantStage === "sprout" ? "sprout" : plot.crop_id;
+        const id = plantStage === "sprout" ? "sprout" :
+          plantStage === "ready" && crops[plot.crop_id].fruit_count > 1
+            ? plot.crop_id + "_ready_" + plot.harvests_left : plot.crop_id;
         plant = '<span class="crop-icon"><img src="' + icon(id) + '" alt=""></span>';
       }
       const timer = plot && plantStage !== "ready"
