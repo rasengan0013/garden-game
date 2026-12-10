@@ -2,6 +2,7 @@ const $ = (selector) => document.querySelector(selector);
 const plotLayer = $("#plotLayer"), inventory = $("#inventoryLayer");
 const backdrop = $("#modalBackdrop"), modalTitle = $("#modalTitle");
 const modalContent = $("#modalContent"), closeButton = $("#closeModal");
+const fullscreenButton = $("#fullscreenButton");
 let crops = {}, cropIds = [], orders = [];
 let game, selectedSeed = "", activeModal = "", toastTimer;
 
@@ -286,6 +287,21 @@ modalContent.addEventListener("click", (event) => {
 $("#buyHotspot").addEventListener("click", () => openModal("buy"));
 $("#sellHotspot").addEventListener("click", () => openModal("sell"));
 closeButton.addEventListener("click", () => { activeModal = ""; backdrop.hidden = true; });
+fullscreenButton.addEventListener("click", async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    showToast("Full screen is unavailable in this browser.");
+  }
+});
+document.addEventListener("fullscreenchange", () => {
+  const isFullscreen = Boolean(document.fullscreenElement);
+  const label = isFullscreen ? "Exit full screen" : "Open full screen";
+  fullscreenButton.setAttribute("aria-pressed", isFullscreen);
+  fullscreenButton.setAttribute("aria-label", label);
+  fullscreenButton.title = label;
+});
 $("#resetGame").addEventListener("click", playAgain);
 backdrop.addEventListener("click", (event) => {
   if (event.target === backdrop && game.setup_complete && !game.won) {
