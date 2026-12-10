@@ -133,7 +133,7 @@ function openModal(name) {
     modalContent.innerHTML = '<form class="welcome-form" id="gardenForm">' +
       '<div class="welcome-intro"><img class="welcome-apple" src="' + icon("golden_apple") + '" alt="">' +
       '<p class="welcome-copy">Continue Grandpa’s dream in a garden of your own.</p></div>' +
-      '<label class="welcome-field">Your name<input class="welcome-input" name="playerName" maxlength="18" required placeholder="Ivan" autocomplete="given-name"></label>' +
+      '<label class="welcome-field">Your name<input class="welcome-input" name="playerName" maxlength="18" required placeholder="Type your name" autocomplete="given-name"></label>' +
       '<div class="garden-preview"><span class="garden-preview-label">Your garden</span>' +
       '<strong id="gardenNamePreview" aria-live="polite">My Garden</strong></div>' +
       '<button class="sell-all-button welcome-start" type="submit">Start Journey</button></form>';
