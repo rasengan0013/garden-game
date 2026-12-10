@@ -2,6 +2,10 @@
 
 Grandpa's Garden is a small 2.5D greenhouse game. You play as a gardener continuing your grandfather's dream: grow and harvest the Golden Apple. Start with 100 coins, grow ordinary crops, sell them, and save 10,000 coins for the final seed.
 
+## Play online
+
+[Play Grandpa's Garden](https://garden-game-fcei.onrender.com/)
+
 ## Team
 
 - Ivan Intellegence

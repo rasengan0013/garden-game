@@ -5,7 +5,7 @@ const modalContent = $("#modalContent"), closeButton = $("#closeModal");
 let crops = {}, cropIds = [], orders = [];
 let game, selectedSeed = "", activeModal = "", toastTimer;
 
-// The Flask app sends the saved game and prices as JSON.
+// The saved game and prices are sent as JSON, a standard data exchange format, by the Flask app.
 async function loadPage() {
   try {
     const response = await fetch("/api/state");
@@ -181,7 +181,7 @@ function showSell() {
     '<button class="sell-all-button" data-sell-all' + (rows ? "" : " disabled") + ">Sell All</button>";
 }
 
-// Send each change to Flask; the server returns the updated game state.
+// Send each change to Flask; the server returns the modified game state.
 async function plantOrHarvest(index) {
   const plot = game.plots[index];
   if (!plot) {
