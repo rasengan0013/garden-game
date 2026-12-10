@@ -157,6 +157,7 @@ function showToast(message) {
 
 // Build the welcome, shop, market, and ending windows.
 function openModal(name) {
+  if (!game) return;
   activeModal = name;
   backdrop.hidden = false;
   $("#modalPanel").classList.toggle("welcome-panel", name === "welcome");

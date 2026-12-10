@@ -74,7 +74,6 @@ button, input { font: inherit; }
 .crop-icon.seed-icon { width: min(72px, 90%); aspect-ratio: 2; }
 .plot-button[data-stage="seed"] .crop-status { position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); }
 .crop-status { margin-top: 2px; padding: 2px 5px; border: 1px solid #806347; border-radius: 3px; background: #f4e1b8; color: #392317; font-size: 13px; white-space: nowrap; }
-.scene-hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
 .toast { position: absolute; z-index: 12; top: 11%; left: 50%; max-width: 88%; margin: 0; padding: 10px 16px; border: 1px solid #b49a6c; background: #f6e9ce; color: #493126; font-size: 17px; text-align: center; opacity: 0; pointer-events: none; transform: translateX(-50%); transition: opacity .18s; }
 .toast.show { opacity: 1; }
 /* Inventory and modal windows */

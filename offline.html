@@ -7,12 +7,12 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Grandpa's Garden</title>
   <link rel="icon" type="image/svg+xml" href="/static/images/plants/golden_apple.svg?v=1">
-  <link rel="stylesheet" href="static/style.css?v=43">
+  <link rel="stylesheet" href="static/style.css?v=44">
 </head>
 <body>
   <!-- Greenhouse background and game scene -->
   <main class="page-shell">
-    <section class="game-scene" id="gameScene" aria-label="Grandpa's greenhouse garden">
+    <section class="game-scene" aria-label="Grandpa's greenhouse garden">
       <div class="greenhouse" aria-hidden="true">
         <div class="glass-wall">
           <img class="outside-view" src="static/images/greenhouse-view.svg" alt="" aria-hidden="true">
@@ -26,7 +26,7 @@
         <div class="floor"></div>
       </div>
 
-      <!-- Garden name and coins!!! -->
+      <!-- Garden name and coins -->
       <header class="scene-header">
         <div class="brand"><span class="farm-mark" aria-hidden="true"><img class="tree-mark" src="static/images/tree-mark.svg" alt=""></span><h1 id="gardenTitle">Grandpa's Garden</h1></div>
         <div class="coin-display" aria-live="polite"><img class="coin-icon" src="static/images/coin.svg" alt="" aria-hidden="true"><span>Coins:</span><strong id="coinCount">100</strong></div>
@@ -49,7 +49,6 @@
 
       <!-- JavaScript fills the plots and inventory from the server save -->
       <div class="plot-layer" id="plotLayer" aria-label="Garden plots"></div>
-      <p class="scene-hint" id="sceneHint" aria-live="polite">Select a seed, then tap a plot.</p>
       <p class="toast" id="toast" role="status" aria-live="polite"></p>
 
       <div class="inventory-layer" id="inventoryLayer" aria-label="Inventory"></div>
@@ -76,6 +75,6 @@
     </footer>
   </main>
   <audio id="backgroundMusic" src="static/audio/garden-music.mp3" loop preload="none" hidden></audio>
-  <script src="static/game.js?v=47" defer></script>
+  <script src="static/game.js?v=48" defer></script>
 </body>
 </html>
