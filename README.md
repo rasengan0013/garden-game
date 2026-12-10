@@ -19,6 +19,16 @@ py -3 app.py
 
 Open `http://127.0.0.1:5000` in your browser. You can also double-click `start_game.bat` after Flask is installed. Keep the terminal open while playing. Opening `offline.html` directly will not run the game because game actions need the Flask server.
 
+## Deploy on Render
+
+Push this folder to your GitHub repository. In Render, choose **New → Web Service** and connect that repository. Set the root directory to the folder containing `app.py` and use these settings:
+
+- Runtime: `Python 3`
+- Build command: `pip install -r requirements.txt`
+- Start command: `gunicorn app:app --bind 0.0.0.0:$PORT`
+
+After the deploy finishes, open the `onrender.com` address shown on the service page. Render's filesystem is temporary by default, so the JSON save can reset after a restart or deploy. To keep saves, attach a persistent disk mounted at `/var/data` and add the environment variable `GARDEN_DATA_DIR=/var/data`. Render currently offers persistent disks on paid services.
+
 ## How to play
 
 1. Name the garden.

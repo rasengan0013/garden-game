@@ -1,4 +1,5 @@
 import json
+import os
 import time
 from pathlib import Path
 from threading import Lock
@@ -8,7 +9,7 @@ from flask import Flask, jsonify, request, send_file
 
 # Project folders and the server-side save file.
 BASE_DIR = Path(__file__).parent
-DATA_DIR = BASE_DIR / "data"
+DATA_DIR = Path(os.environ.get("GARDEN_DATA_DIR", BASE_DIR / "data"))
 STATE_FILE = DATA_DIR / "game_state.json"
 STATE_LOCK = Lock()
 
@@ -220,4 +221,4 @@ def game_action():
 
 
 if __name__ == "__main__":
-    app.run(host="127.0.0.1", port=5000, debug=False)
+    app.run(host="127.0.0.1", port=int(os.environ.get("PORT", 5000)), debug=False)
