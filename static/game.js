@@ -55,7 +55,9 @@ async function sendAction(action, data = {}) {
 }
 
 function image(path) { return "static/images/" + path + ".svg"; }
-function icon(id) { return image("plants/" + id); }
+function icon(id) {
+  return "static/images/plants/" + id + (id === "seed" ? ".png" : ".svg");
+}
 
 // Small display helpers and functions that draw the garden.
 function timeText(seconds) {
@@ -78,11 +80,12 @@ function drawPlots() {
       const index = bed * 6 + cell, plot = game.plots[index];
       const plantStage = plot ? stage(plot) : "empty";
       let plant = "";
-      if (plot && plantStage !== "seed") {
-        const id = plantStage === "sprout" ? "sprout" :
+      if (plot) {
+        const id = plantStage === "seed" ? "seed" : plantStage === "sprout" ? "sprout" :
           plantStage === "ready" && crops[plot.crop_id].fruit_count > 1
             ? plot.crop_id + "_ready_" + plot.harvests_left : plot.crop_id;
-        plant = '<span class="crop-icon"><img src="' + icon(id) + '" alt=""></span>';
+        const seedClass = plantStage === "seed" ? " seed-icon" : "";
+        plant = '<span class="crop-icon' + seedClass + '"><img src="' + icon(id) + '" alt=""></span>';
       }
       const timer = plot && plantStage !== "ready"
         ? '<span class="crop-status">' + timeText(plot.ready_at - Date.now() / 1000) + "</span>" : "";
