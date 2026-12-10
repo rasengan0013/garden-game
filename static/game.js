@@ -150,7 +150,7 @@ function openModal(name) {
     modalTitle.textContent = "Start a New Chapter";
     modalContent.innerHTML = '<form class="welcome-form" id="gardenForm">' +
       '<div class="welcome-intro"><img class="welcome-apple" src="' + icon("golden_apple") + '" alt="">' +
-      '<p class="welcome-copy">Continue Grandpa’s dream in a garden of your own.</p></div>' +
+      '<p class="welcome-copy">Grandpa dreamed of growing a Golden Apple. After he passed, his greenhouse and unfinished dream were left to you.</p></div>' +
       '<label class="welcome-field">Your name<input class="welcome-input" name="playerName" maxlength="18" required placeholder="Type your name" autocomplete="given-name"></label>' +
       '<div class="garden-preview"><span class="garden-preview-label">Your garden</span>' +
       '<strong id="gardenNamePreview" aria-live="polite">My Garden</strong></div>' +
@@ -277,7 +277,8 @@ function updateTimers() {
 // Button clicks in the scene call the matching game action.
 plotLayer.addEventListener("click", (event) => {
   const button = event.target.closest("[data-plot]");
-  if (button) plantOrHarvest(Number(button.dataset.plot));
+  if (!button || activeModal) return;
+  plantOrHarvest(Number(button.dataset.plot));
 });
 inventory.addEventListener("click", (event) => {
   const button = event.target.closest("[data-seed]");
