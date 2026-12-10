@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#33231e">
+  <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Grandpa's Garden</title>
   <link rel="icon" type="image/svg+xml" href="/static/images/plants/golden_apple.svg?v=1">
-  <link rel="stylesheet" href="static/style.css?v=34">
+  <link rel="stylesheet" href="static/style.css?v=35">
 </head>
 <body>
   <!-- Greenhouse background and game scene -->
@@ -73,10 +74,14 @@
         <button class="fullscreen-button" id="fullscreenButton" type="button" aria-label="Open full screen" title="Open full screen" aria-pressed="false">
           <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fullscreen-enter" d="M8 3H3v5M16 3h5v5M21 16v5h-5M8 21H3v-5"/><path class="fullscreen-exit" d="M9 3v6H3M15 3v6h6M21 15h-6v6M3 15h6v6"/></svg>
         </button>
+        <button class="sound-button" id="soundButton" type="button" aria-label="Mute music" title="Mute music" aria-pressed="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3z"/><path class="sound-waves" d="M16 9a5 5 0 0 1 0 6M18.5 6.5a9 9 0 0 1 0 11"/><path class="sound-muted" d="m16 9 6 6m0-6-6 6"/></svg>
+        </button>
         <button class="reset-button" id="resetGame" type="button">Start over</button>
       </div>
     </footer>
   </main>
-  <script src="static/game.js?v=34" defer></script>
+  <audio id="backgroundMusic" src="static/audio/garden-music.mp3" loop preload="none" hidden></audio>
+  <script src="static/game.js?v=36" defer></script>
 </body>
 </html>

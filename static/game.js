@@ -3,8 +3,14 @@ const plotLayer = $("#plotLayer"), inventory = $("#inventoryLayer");
 const backdrop = $("#modalBackdrop"), modalTitle = $("#modalTitle");
 const modalContent = $("#modalContent"), closeButton = $("#closeModal");
 const fullscreenButton = $("#fullscreenButton");
+const music = $("#backgroundMusic"), soundButton = $("#soundButton");
 let crops = {}, cropIds = [], orders = [];
-let game, selectedSeed = "", activeModal = "", toastTimer;
+let game, selectedSeed = "", activeModal = "", toastTimer, soundOn = true;
+music.volume = 0.25;
+
+function playMusic() {
+  if (soundOn && music.paused) music.play().catch(() => {});
+}
 
 // The saved game and prices are sent as JSON, a standard data exchange format, by the Flask app.
 async function loadPage() {
@@ -226,6 +232,7 @@ async function sellHarvest(id) {
 
 async function startGarden(event) {
   event.preventDefault();
+  playMusic();
   const form = event.target;
   const playerName = form.elements.playerName.value.trim();
   const result = await sendAction("setup", {
@@ -292,9 +299,19 @@ fullscreenButton.addEventListener("click", async () => {
     if (document.fullscreenElement) await document.exitFullscreen();
     else await document.documentElement.requestFullscreen();
   } catch {
-    showToast("Full screen is unavailable in this browser.");
+    const isIPhone = /iPhone|iPad|iPod/.test(navigator.userAgent);
+    showToast(isIPhone ? "In Safari, tap Share, then Add to Home Screen." : "Full screen is unavailable here.");
   }
 });
+soundButton.addEventListener("click", () => {
+  soundOn = !soundOn;
+  if (soundOn) playMusic(); else music.pause();
+  const label = soundOn ? "Mute music" : "Play music";
+  soundButton.setAttribute("aria-label", label);
+  soundButton.setAttribute("aria-pressed", soundOn);
+  soundButton.title = label;
+});
+document.addEventListener("pointerdown", playMusic, { once: true });
 document.addEventListener("fullscreenchange", () => {
   const isFullscreen = Boolean(document.fullscreenElement);
   const label = isFullscreen ? "Exit full screen" : "Open full screen";

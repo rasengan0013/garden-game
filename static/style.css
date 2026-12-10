@@ -28,12 +28,14 @@ button, input { font: inherit; }
 .scene-header { position: absolute; z-index: 5; inset: 0 0 auto; height: 8%; padding: 0 3.5%; display: flex; align-items: center; justify-content: space-between; border: 2px solid #543624; border-radius: 3px; background: #5a3827; }
 .brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
 .footer-actions { display: flex; align-items: center; gap: 8px; }
-.fullscreen-button { width: 36px; height: 36px; padding: 6px; display: grid; place-items: center; border: 1px solid #96704b; border-radius: 4px; background: #765139; color: #fff0d0; cursor: pointer; }
-.fullscreen-button:hover, .fullscreen-button:focus-visible { background: #845b3c; outline: 2px solid #e1c47f; }
-.fullscreen-button svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.fullscreen-exit { display: none; }
+.fullscreen-button, .sound-button { width: 36px; height: 36px; padding: 6px; display: grid; place-items: center; border: 1px solid #96704b; border-radius: 4px; background: #765139; color: #fff0d0; cursor: pointer; }
+.fullscreen-button:hover, .fullscreen-button:focus-visible, .sound-button:hover, .sound-button:focus-visible { background: #845b3c; outline: 2px solid #e1c47f; }
+.fullscreen-button svg, .sound-button svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.fullscreen-exit, .sound-muted { display: none; }
 .fullscreen-button[aria-pressed="true"] .fullscreen-enter { display: none; }
 .fullscreen-button[aria-pressed="true"] .fullscreen-exit { display: block; }
+.sound-button[aria-pressed="false"] .sound-waves { display: none; }
+.sound-button[aria-pressed="false"] .sound-muted { display: block; }
 .farm-mark { width: 38px; height: 38px; display: grid; place-items: center; border: 1px solid #c09a65; border-radius: 5px; background: #765139; }
 .tree-mark { width: 84%; height: 84%; }
 .tree-trunk { fill: #d8a265; stroke: #704128; stroke-width: .8; }
@@ -152,7 +154,7 @@ button, input { font: inherit; }
   body { padding: 5px; }
   .page-shell { width: min(100%, calc((100vh - 74px) * 1.15)); width: min(100%, calc((100dvh - 74px) * 1.15)); }
   .game-scene { min-height: min(460px, calc(100vh - 74px)); min-height: min(460px, calc(100dvh - 74px)); aspect-ratio: 1.15 / 1; }
-  .fullscreen-button { width: 30px; height: 30px; padding: 5px; }
+  .fullscreen-button, .sound-button { width: 30px; height: 30px; padding: 5px; }
   .modal-panel.welcome-panel { padding: 22px 18px; }
   .welcome-intro { padding: 12px; gap: 12px; }
   .welcome-apple { width: 44px; height: 44px; }
