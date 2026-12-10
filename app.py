@@ -71,7 +71,6 @@ def load_game():
 
 
 def save_game(game):
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
     temp_file = STATE_FILE.with_suffix(".tmp")
     temp_file.write_text(json.dumps(game, indent=2), encoding="utf-8")
     temp_file.replace(STATE_FILE)

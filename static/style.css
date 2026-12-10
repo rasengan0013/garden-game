@@ -69,8 +69,8 @@ button, input { font: inherit; }
 .plot-button:hover, .plot-button:focus-visible { outline: 2px solid #e1c47f; outline-offset: -3px; background: #795b40; }
 .crop-icon { width: min(72px, 90%); aspect-ratio: 1; }
 .crop-icon img { width: 100%; height: 100%; object-fit: contain; }
-/* Small transparent seeds sit on the bed without covering the soil. */
-.crop-icon.seed-icon { width: min(52px, 80%); aspect-ratio: 1.55; }
+/* Small seeds sit directly in the soil cell, spaced like they were sown. */
+.crop-icon.seed-icon { width: min(56px, 85%); aspect-ratio: 2.08; }
 .plot-button[data-stage="seed"] .crop-status { position: absolute; bottom: 3px; left: 50%; transform: translateX(-50%); }
 .crop-status { margin-top: 2px; padding: 2px 5px; border: 1px solid #806347; border-radius: 3px; background: #f4e1b8; color: #392317; font-size: 13px; white-space: nowrap; }
 .scene-hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
