@@ -5,7 +5,7 @@ const modalContent = $("#modalContent"), closeButton = $("#closeModal");
 const fullscreenButton = $("#fullscreenButton");
 const music = $("#backgroundMusic"), soundButton = $("#soundButton");
 const popSound = new Audio("static/audio/action-pop.mp3");
-let crops = {}, cropIds = [], orders = [];
+let crops = {}, cropIds = [], orders = [], unlockedCrops = [];
 let game, selectedSeed = "", activeModal = "", toastTimer, soundOn = true;
 music.volume = 0.25;
 popSound.volume = 0.2;
@@ -29,6 +29,7 @@ async function loadPage() {
     crops = result.catalog;
     cropIds = Object.keys(crops).sort((a, b) => crops[a].price - crops[b].price);
     orders = result.marketOrders;
+    unlockedCrops = result.unlockedCrops;
     draw();
   } catch (error) {
     showToast("Start the Flask app, then open http://127.0.0.1:5000.");
@@ -46,6 +47,7 @@ async function sendAction(action, data = {}) {
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "The action did not work.");
     game = result.state;
+    unlockedCrops = result.unlockedCrops;
     playPop();
     return result;
   } catch (error) {
@@ -56,6 +58,12 @@ async function sendAction(action, data = {}) {
 
 function image(path) { return "static/images/" + path + ".svg"; }
 function icon(id) { return image("plants/" + id); }
+const treeIcons = {
+  sapling: "golden_sapling",
+  young_tree: "golden_young_tree",
+  mature_tree: "golden_mature_tree",
+  ready: "golden_apple_tree"
+};
 
 // Small display helpers and functions that draw the garden.
 function timeText(seconds) {
@@ -67,7 +75,14 @@ function timeText(seconds) {
 function stage(plot) {
   const left = plot.ready_at - Date.now() / 1000;
   if (left <= 0) return "ready";
-  return 1 - left / crops[plot.crop_id].time < 0.25 ? "seed" : "sprout";
+  const progress = 1 - left / crops[plot.crop_id].time;
+  if (plot.crop_id === "golden_apple") {
+    if (progress < 0.2) return "seed";
+    if (progress < 0.4) return "sapling";
+    if (progress < 0.7) return "young_tree";
+    return "mature_tree";
+  }
+  return progress < 0.25 ? "seed" : "sprout";
 }
 
 function drawPlots() {
@@ -79,11 +94,13 @@ function drawPlots() {
       const plantStage = plot ? stage(plot) : "empty";
       let plant = "";
       if (plot) {
-        const id = plantStage === "seed" ? "seed" : plantStage === "sprout" ? "sprout" :
+        const isTree = plot.crop_id === "golden_apple";
+        const id = plantStage === "seed" ? "seed" : isTree ? treeIcons[plantStage] :
+          plantStage === "sprout" ? "sprout" :
           plantStage === "ready" && crops[plot.crop_id].fruit_count > 1
             ? plot.crop_id + "_ready_" + plot.harvests_left : plot.crop_id;
-        const seedClass = plantStage === "seed" ? " seed-icon" : "";
-        plant = '<span class="crop-icon' + seedClass + '"><img src="' + icon(id) + '" alt=""></span>';
+        const sizeClass = plantStage === "seed" ? " seed-icon" : isTree ? " tree-icon" : "";
+        plant = '<span class="crop-icon' + sizeClass + '"><img src="' + icon(id) + '" alt=""></span>';
       }
       const timer = plot && plantStage !== "ready"
         ? '<span class="crop-status">' + timeText(plot.ready_at - Date.now() / 1000) + "</span>" : "";
@@ -164,13 +181,16 @@ function openModal(name) {
     updatePreview();
   } else if (name === "buy") {
     modalTitle.textContent = "Buy Seeds";
+    const orderName = crops[orders[game.market_order_index % orders.length].crop].name;
     let rows = "";
     for (const id of cropIds) {
       const crop = crops[id];
+      const unlocked = unlockedCrops.includes(id);
+      const detail = unlocked ? "Grows in " + timeText(crop.time) : "Complete " + orderName + " order";
       rows += '<button class="seed-row" data-buy="' + id + '"' +
-        (game.coins < crop.price ? " disabled" : "") + '><img class="row-icon" src="' + icon(id) + '" alt="">' +
-        '<span><span class="row-name">' + crop.name + '</span><br><span class="row-detail">Grows in ' +
-        timeText(crop.time) + '</span></span><span class="row-price"><img class="coin-dot" src="' + image("coin") + '" alt="">' +
+        (!unlocked || game.coins < crop.price ? " disabled" : "") + '><img class="row-icon" src="' + icon(id) + '" alt="">' +
+        '<span><span class="row-name">' + crop.name + '</span><br><span class="row-detail">' + detail +
+        '</span></span><span class="row-price"><img class="coin-dot" src="' + image("coin") + '" alt="">' +
         crop.price.toLocaleString("en-US") + "</span></button>";
     }
     modalContent.innerHTML = '<div class="seed-list">' + rows + "</div>";

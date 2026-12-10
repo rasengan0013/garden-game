@@ -31,6 +31,14 @@ ORDERS = [
 app = Flask(__name__)
 
 
+def unlocked_crops(game):
+    order_count = min(game["market_order_index"] + 1, len(ORDERS))
+    unlocked = {order["crop"] for order in ORDERS[:order_count]}
+    if game["market_order_index"] >= len(ORDERS):
+        unlocked.add("golden_apple")
+    return sorted(unlocked, key=lambda crop_id: CATALOG[crop_id]["price"])
+
+
 # Create a fresh save, or load and update the existing JSON save.
 def new_game():
     return {
@@ -78,7 +86,13 @@ def save_game(game):
 
 # Keep API responses in one consistent JSON format.
 def game_reply(game, **extra):
-    return jsonify({"state": game, "catalog": CATALOG, "marketOrders": ORDERS, **extra})
+    return jsonify({
+        "state": game,
+        "catalog": CATALOG,
+        "marketOrders": ORDERS,
+        "unlockedCrops": unlocked_crops(game),
+        **extra,
+    })
 
 
 def error(message):
@@ -137,6 +151,8 @@ def game_action():
             if action == "buy":
                 if not isinstance(crop_id, str) or crop_id not in CATALOG:
                     return error("That seed is not available.")
+                if crop_id not in unlocked_crops(game):
+                    return error("Complete the market order to unlock that seed.")
                 price = CATALOG[crop_id]["price"]
                 if game["coins"] < price:
                     return error("You do not have enough coins.")
