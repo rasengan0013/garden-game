@@ -1,10 +1,10 @@
 # Grandpa's Garden
 
-Grandpa's Garden is a small 2.5D greenhouse game. You play as a gardener continuing your grandfather's dream: grow and harvest the Golden Apple. Start with 100 coins, grow ordinary crops, sell them, and save 10,000 coins for the final seed.
+Grandpa's Garden is a small 2.5D greenhouse game. You play as a gardener continuing your grandfather's dream: grow and harvest the Golden Apple. Start with 100 coins, grow ordinary crops, sell them, and save 10,000 coins for the final seed. A focused playthrough takes about seven minutes.
 
 ## Play online
 
-[Play Grandpa's Garden](https://garden-game-fcei.onrender.com/)
+## [Play Grandpa's Garden](https://garden-game-fcei.onrender.com/)
 
 ## Team
 
@@ -39,6 +39,7 @@ The game has 12 plots, five seed types, growth timers, a six-slot wide inventory
 
 - `offline.html` contains the page structure and greenhouse scene.
 - `static/style.css` styles the scene and adjusts it for smaller screens.
+- `static/images/` contains the crop, seed, coin, and scene images.
 - `static/game.js` draws the game and sends player actions to Flask as JSON.
 - `app.py` validates game actions, updates the game state, and reads or writes the JSON save.
 - `requirements.txt` lists Flask, the Python web framework used by the backend.
@@ -57,8 +58,8 @@ The game does not need an external data service. Crop details and market orders 
 
 | Crop | Seed cost | Growth time | Harvests per planting | Sale value per harvest |
 |---|---:|---:|---:|---:|
-| Carrot | 10 | 45 sec | 1 | 30 |
-| Lettuce | 35 | 1 min 15 sec | 2 | 55 |
-| Tomato | 90 | 1 min 50 sec | 2 | 125 |
-| Strawberry bush | 220 | 2 min 30 sec | 3 | 200 |
-| Golden Apple | 10,000 | 2 min | 1, final crop | — |
+| Carrot | 10 | 20 sec | 1 | 55 |
+| Lettuce | 35 | 35 sec | 2 | 110 |
+| Tomato | 90 | 50 sec | 2 | 220 |
+| Strawberry bush | 220 | 1 min 5 sec | 3 | 400 |
+| Golden Apple | 10,000 | 30 sec | 1, final crop | — |

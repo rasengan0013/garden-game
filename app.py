@@ -15,11 +15,11 @@ STATE_LOCK = Lock()
 
 # Crop prices, grow times, and repeat harvests.
 CATALOG = {
-    "carrot": {"name": "Carrot", "price": 10, "sale": 30, "time": 45, "harvests": 1},
-    "lettuce": {"name": "Lettuce", "price": 35, "sale": 55, "time": 75, "harvests": 2},
-    "tomato": {"name": "Tomato", "price": 90, "sale": 125, "time": 110, "harvests": 2},
-    "strawberry": {"name": "Strawberry bush", "price": 220, "sale": 200, "time": 150, "harvests": 3},
-    "golden_apple": {"name": "Golden Apple seed", "price": 10000, "sale": 0, "time": 120, "harvests": 1},
+    "carrot": {"name": "Carrot", "price": 10, "sale": 55, "time": 20, "harvests": 1},
+    "lettuce": {"name": "Lettuce", "price": 35, "sale": 110, "time": 35, "harvests": 2},
+    "tomato": {"name": "Tomato", "price": 90, "sale": 220, "time": 50, "harvests": 2},
+    "strawberry": {"name": "Strawberry bush", "price": 220, "sale": 400, "time": 65, "harvests": 3},
+    "golden_apple": {"name": "Golden Apple seed", "price": 10000, "sale": 0, "time": 30, "harvests": 1},
 }
 ORDERS = [
     {"crop": "carrot", "amount": 4, "bonus": 50},
@@ -82,8 +82,8 @@ def game_reply(game, **extra):
     return jsonify({"state": game, "catalog": CATALOG, "marketOrders": ORDERS, **extra})
 
 
-def error(message, status=400):
-    return jsonify({"error": message}), status
+def error(message):
+    return jsonify({"error": message}), 400
 
 
 def valid_plot(index):

@@ -54,9 +54,8 @@ async function sendAction(action, data = {}) {
   }
 }
 
-function icon(id) {
-  return "static/images/plants/" + id + ".svg";
-}
+function image(path) { return "static/images/" + path + ".svg"; }
+function icon(id) { return image("plants/" + id); }
 
 // Small display helpers and functions that draw the garden.
 function timeText(seconds) {
@@ -79,7 +78,7 @@ function drawPlots() {
       const index = bed * 6 + cell, plot = game.plots[index];
       const plantStage = plot ? stage(plot) : "empty";
       let plant = "";
-      if (plot && plantStage === "seed") plant = '<span class="crop-icon growth-seed"><i></i><i></i></span>';
+      if (plot && plantStage === "seed") plant = '<span class="crop-icon"><img src="' + icon("seed") + '" alt=""></span>';
       if (plot && plantStage !== "seed") {
         const id = plantStage === "sprout" ? "sprout" : plot.crop_id;
         plant = '<span class="crop-icon"><img src="' + icon(id) + '" alt=""></span>';
@@ -169,7 +168,7 @@ function openModal(name) {
       rows += '<button class="seed-row" data-buy="' + id + '"' +
         (game.coins < crop.price ? " disabled" : "") + '><img class="row-icon" src="' + icon(id) + '" alt="">' +
         '<span><span class="row-name">' + crop.name + '</span><br><span class="row-detail">Grows in ' +
-        timeText(crop.time) + '</span></span><span class="row-price"><i class="coin-dot"></i>' +
+        timeText(crop.time) + '</span></span><span class="row-price"><img class="coin-dot" src="' + image("coin") + '" alt="">' +
         crop.price.toLocaleString("en-US") + "</span></button>";
     }
     modalContent.innerHTML = '<div class="seed-list">' + rows + "</div>";
@@ -192,7 +191,7 @@ function showSell() {
     const amount = game.harvest[id] || 0;
     if (!amount || !crops[id].sale) continue;
     rows += '<div class="harvest-row"><img class="row-icon" src="' + icon(id) + '" alt="">' +
-      '<span class="row-name">' + crops[id].name + " × " + amount + '</span><span class="row-price"><i class="coin-dot"></i>' +
+      '<span class="row-name">' + crops[id].name + " × " + amount + '</span><span class="row-price"><img class="coin-dot" src="' + image("coin") + '" alt="">' +
       (amount * crops[id].sale).toLocaleString("en-US") + '</span><button class="sell-one-button" data-sell="' + id + '">Sell 1</button></div>';
   }
   const list = rows ? '<div class="harvest-list">' + rows + '</div>' : '<div class="modal-empty">No harvest yet.</div>';

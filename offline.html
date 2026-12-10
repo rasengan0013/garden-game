@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes">
   <title>Grandpa's Garden</title>
   <link rel="icon" type="image/svg+xml" href="/static/images/plants/golden_apple.svg?v=1">
-  <link rel="stylesheet" href="static/style.css?v=35">
+  <link rel="stylesheet" href="static/style.css?v=37">
 </head>
 <body>
   <!-- Greenhouse background and game scene -->
@@ -15,13 +15,7 @@
     <section class="game-scene" id="gameScene" aria-label="Grandpa's greenhouse garden">
       <div class="greenhouse" aria-hidden="true">
         <div class="glass-wall">
-          <svg class="outside-view" viewBox="0 0 1000 300" preserveAspectRatio="none" aria-hidden="true">
-            <path fill="#a8c9a1" d="M0 176c116-34 169-10 268 10s183-26 284-8 177 40 270 5 132-28 178-12v129H0z"/>
-            <path fill="#82996c" d="M0 228c106-24 193 8 287-5s166-22 250-4 188 26 268 5 137-18 195-3v79H0z"/>
-            <path fill="#675641" d="M756 221h12v-67h-12z"/>
-            <path fill="#668153" d="M762 104c-31 0-48 21-43 43-22 13-21 39-2 49-4 24 18 42 39 31 16 21 51 18 59-7 27 1 43-24 30-45 12-24-8-51-31-48-9-24-37-35-52-23z"/>
-            <circle fill="#d5a840" cx="737" cy="173" r="7"/><circle fill="#d5a840" cx="781" cy="147" r="7"/><circle fill="#d5a840" cx="809" cy="190" r="7"/>
-          </svg>
+          <img class="outside-view" src="static/images/greenhouse-view.svg" alt="" aria-hidden="true">
           <div class="window-grid">
             <i class="window-mullion"></i><i class="window-mullion"></i><i class="window-mullion"></i>
             <i class="window-crossbar"></i>
@@ -34,8 +28,8 @@
 
       <!-- Garden name and coins!!! -->
       <header class="scene-header">
-        <div class="brand"><span class="farm-mark" aria-hidden="true"><svg class="tree-mark" viewBox="0 0 40 40"><path class="tree-trunk" d="M17 36h6l-1-11h-4z"/><path class="tree-leaves" d="M19.7 4C15 4 11.5 7.5 11.5 12c-4-.6-7.4 2.4-7.4 6.2 0 3.2 2.5 5.8 5.7 6.2.6 3.3 3.3 5.7 6.5 5.7 1.5 0 2.8-.5 3.9-1.3 1.1.9 2.5 1.4 4 1.4 3.4 0 6.2-2.5 6.6-5.8 3.1-.7 5.2-3.3 5.2-6.5 0-3.9-3.2-7-7.1-7.1C28 6.8 24.3 4 19.7 4z"/><circle class="tree-fruit" cx="13" cy="17" r="1.7"/><circle class="tree-fruit" cx="27" cy="15" r="1.7"/><circle class="tree-golden-fruit" cx="25" cy="23" r="2"/><circle class="tree-fruit-shine" cx="12.5" cy="16.5" r=".55"/><circle class="tree-fruit-shine" cx="26.5" cy="14.5" r=".55"/></svg></span><h1 id="gardenTitle">Grandpa's Garden</h1></div>
-        <div class="coin-display" aria-live="polite"><span class="coin-icon" aria-hidden="true"></span><span>Coins:</span><strong id="coinCount">100</strong></div>
+        <div class="brand"><span class="farm-mark" aria-hidden="true"><img class="tree-mark" src="static/images/tree-mark.svg" alt=""></span><h1 id="gardenTitle">Grandpa's Garden</h1></div>
+        <div class="coin-display" aria-live="polite"><img class="coin-icon" src="static/images/coin.svg" alt="" aria-hidden="true"><span>Coins:</span><strong id="coinCount">100</strong></div>
       </header>
 
       <!-- Clickable seed and selling stands -->
@@ -82,6 +76,6 @@
     </footer>
   </main>
   <audio id="backgroundMusic" src="static/audio/garden-music.mp3" loop preload="none" hidden></audio>
-  <script src="static/game.js?v=39" defer></script>
+  <script src="static/game.js?v=41" defer></script>
 </body>
 </html>
