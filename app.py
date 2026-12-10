@@ -56,6 +56,8 @@ def load_game():
         game = json.loads(STATE_FILE.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return new_game()
+    if not isinstance(game, dict):
+        return new_game()
 
     defaults = new_game()
     for key, value in defaults.items():
@@ -140,7 +142,7 @@ def game_action():
 
             crop_id = data.get("cropId")
             if action == "buy":
-                if crop_id not in CATALOG:
+                if not isinstance(crop_id, str) or crop_id not in CATALOG:
                     return error("That seed is not available.")
                 price = CATALOG[crop_id]["price"]
                 if game["coins"] < price:
@@ -150,7 +152,7 @@ def game_action():
 
             elif action == "plant":
                 index = data.get("plotIndex")
-                if crop_id not in CATALOG or not valid_plot(index):
+                if not isinstance(crop_id, str) or crop_id not in CATALOG or not valid_plot(index):
                     return error("Choose a seed and an empty plot.")
                 if game["plots"][index] is not None:
                     return error("That plot is already occupied.")
@@ -187,7 +189,7 @@ def game_action():
                 sold = 0
                 delivered = 0
                 if crop_id is not None:
-                    if crop_id not in CATALOG or CATALOG[crop_id]["sale"] <= 0:
+                    if not isinstance(crop_id, str) or crop_id not in CATALOG or CATALOG[crop_id]["sale"] <= 0:
                         return error("That crop cannot be sold.")
                     if game["harvest"].get(crop_id, 0) < 1:
                         return error("You do not have that harvest.")

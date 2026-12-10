@@ -27,7 +27,7 @@ async function sendAction(action, data = {}) {
     const response = await fetch("/api/action", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ action: action, ...data })
+      body: JSON.stringify({ action, ...data })
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "The action did not work.");
@@ -124,19 +124,26 @@ function showToast(message) {
 function openModal(name) {
   activeModal = name;
   backdrop.hidden = false;
+  $("#modalPanel").classList.toggle("welcome-panel", name === "welcome");
   closeButton.hidden = name === "welcome";
   modalContent.innerHTML = "";
 
   if (name === "welcome") {
-    modalTitle.textContent = "Name Your Garden";
+    modalTitle.textContent = "Start a New Chapter";
     modalContent.innerHTML = '<form class="welcome-form" id="gardenForm">' +
-      '<p class="welcome-copy">Give the garden a name and choose who will care for it.</p>' +
-      '<label class="welcome-field">Garden name<input class="welcome-input" name="gardenName" maxlength="28" required placeholder="Grandpa’s Garden"></label>' +
-      '<label class="welcome-field">Gardener’s name (optional)<input class="welcome-input" name="gardenerName" maxlength="20" placeholder="Gardener"></label>' +
-      '<button class="sell-all-button welcome-start" type="submit">Start Garden</button></form>';
+      '<div class="welcome-intro"><img class="welcome-apple" src="' + icon("golden_apple") + '" alt="">' +
+      '<p class="welcome-copy">Continue Grandpa’s dream in a garden of your own.</p></div>' +
+      '<label class="welcome-field">Your name<input class="welcome-input" name="playerName" maxlength="18" required placeholder="Ivan" autocomplete="given-name"></label>' +
+      '<div class="garden-preview"><span class="garden-preview-label">Your garden</span>' +
+      '<strong id="gardenNamePreview" aria-live="polite">My Garden</strong></div>' +
+      '<button class="sell-all-button welcome-start" type="submit">Start Journey</button></form>';
     const form = $("#gardenForm");
-    form.elements.gardenName.value = game.garden_name;
-    form.elements.gardenerName.value = game.gardener_name;
+    const savedName = game.gardener_name || game.garden_name.replace(/['’]s Garden$/i, "");
+    form.elements.playerName.value = savedName;
+    const preview = $("#gardenNamePreview");
+    const updatePreview = () => { preview.textContent = gardenNameFor(form.elements.playerName.value); };
+    form.elements.playerName.addEventListener("input", updatePreview);
+    updatePreview();
   }
 
   if (name === "buy") {
@@ -219,13 +226,19 @@ async function sellHarvest(id) {
 async function startGarden(event) {
   event.preventDefault();
   const form = event.target;
+  const playerName = form.elements.playerName.value.trim();
   const result = await sendAction("setup", {
-    gardenName: form.elements.gardenName.value,
-    gardenerName: form.elements.gardenerName.value
+    gardenName: gardenNameFor(playerName),
+    gardenerName: playerName
   });
   if (!result) return;
   activeModal = "";
   draw();
+}
+
+function gardenNameFor(name) {
+  const cleanName = name.trim();
+  return cleanName ? cleanName + "'s Garden" : "My Garden";
 }
 
 async function playAgain() {
