@@ -5,10 +5,11 @@
 }
 
 * { box-sizing: border-box; }
-body { margin: 0; min-height: 100vh; padding: 12px; display: grid; place-items: center; color: #3d3027; background: #d7d0bc; font: 16px/1.35 "Orelega One", serif; }
+html { height: 100%; overflow: hidden; }
+body { width: 100%; height: 100vh; height: 100dvh; min-height: 0; margin: 0; padding: 12px; display: grid; place-items: center; overflow: hidden; color: #3d3027; background: #d7d0bc; font: 16px/1.35 "Orelega One", serif; }
 button, input { font: inherit; }
 /* Main greenhouse scene */
-.page-shell { width: 100%; max-width: 1800px; }
+.page-shell { width: min(100%, calc((100vh - 74px) * 1.88)); width: min(100%, calc((100dvh - 74px) * 1.88)); max-width: 1800px; }
 .game-scene { position: relative; width: 100%; aspect-ratio: 1.88 / 1; overflow: hidden; border: 4px solid #543a27; border-radius: 6px; background: #d7cdb5; box-shadow: 0 3px 0 #49352a; }
 .greenhouse { position: absolute; inset: 0; overflow: hidden; background: #d7cdb5; }
 .glass-wall { position: absolute; z-index: 1; top: 8%; left: 5%; right: 5%; height: 30%; overflow: hidden; border: 8px solid #34494b; background: #b7d9d0; }
@@ -135,13 +136,15 @@ button, input { font: inherit; }
 
 /* Smaller screens */
 @media (max-width: 1100px) {
+  .page-shell { width: min(100%, calc((100vh - 74px) * 1.65)); width: min(100%, calc((100dvh - 74px) * 1.65)); }
   .game-scene { aspect-ratio: 1.65 / 1; }
   .inventory-layer { height: 19%; }
   .seed-packet-icon, .harvest-icon { width: 36px; }
 }
 @media (max-width: 650px) {
   body { padding: 5px; }
-  .game-scene { min-height: 460px; aspect-ratio: 1.15 / 1; }
+  .page-shell { width: min(100%, calc((100vh - 74px) * 1.15)); width: min(100%, calc((100dvh - 74px) * 1.15)); }
+  .game-scene { min-height: min(460px, calc(100vh - 74px)); min-height: min(460px, calc(100dvh - 74px)); aspect-ratio: 1.15 / 1; }
   .modal-panel.welcome-panel { padding: 22px 18px; }
   .welcome-intro { padding: 12px; gap: 12px; }
   .welcome-apple { width: 44px; height: 44px; }
