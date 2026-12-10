@@ -128,11 +128,7 @@ def game_action():
             game["setup_complete"] = True
 
         elif action == "reset":
-            fresh = new_game()
-            fresh["setup_complete"] = game["setup_complete"]
-            fresh["garden_name"] = game["garden_name"]
-            fresh["gardener_name"] = game["gardener_name"]
-            game = fresh
+            game = new_game()
 
         else:
             if not game["setup_complete"]:

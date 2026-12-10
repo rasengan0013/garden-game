@@ -247,7 +247,6 @@ async function playAgain() {
   selectedSeed = "";
   activeModal = "";
   draw();
-  showToast("New garden started with 100 coins.");
 }
 
 // Refresh the visible timer once per second.
