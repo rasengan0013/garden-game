@@ -4,12 +4,19 @@ const backdrop = $("#modalBackdrop"), modalTitle = $("#modalTitle");
 const modalContent = $("#modalContent"), closeButton = $("#closeModal");
 const fullscreenButton = $("#fullscreenButton");
 const music = $("#backgroundMusic"), soundButton = $("#soundButton");
+const popSound = new Audio("static/audio/action-pop.mp3");
 let crops = {}, cropIds = [], orders = [];
 let game, selectedSeed = "", activeModal = "", toastTimer, soundOn = true;
 music.volume = 0.25;
+popSound.volume = 0.2;
 
 function playMusic() {
   if (soundOn && music.paused) music.play().catch(() => {});
+}
+
+function playPop() {
+  popSound.currentTime = 0;
+  popSound.play().catch(() => {});
 }
 
 // The saved game and prices are sent as JSON, a standard data exchange format, by the Flask app.
@@ -39,6 +46,7 @@ async function sendAction(action, data = {}) {
     const result = await response.json();
     if (!response.ok) throw new Error(result.error || "The action did not work.");
     game = result.state;
+    playPop();
     return result;
   } catch (error) {
     showToast(error.message);
@@ -101,8 +109,10 @@ function inventoryItem(id, isSeed, count) {
 
 function drawInventory() {
   const items = [];
-  for (const id of cropIds) if (game.seeds[id]) items.push(inventoryItem(id, true, game.seeds[id]));
-  for (const id of cropIds) if (game.harvest[id]) items.push(inventoryItem(id, false, game.harvest[id]));
+  for (const id of cropIds) {
+    if (game.seeds[id]) items.push(inventoryItem(id, true, game.seeds[id]));
+    if (game.harvest[id]) items.push(inventoryItem(id, false, game.harvest[id]));
+  }
   while (items.length < 6) items.push('<div class="inventory-item empty-slot"></div>');
   inventory.innerHTML = '<div class="inventory-header"><h2 class="inventory-title">Inventory</h2></div>' +
     '<div class="inventory-slots">' + items.join("") + "</div>";
@@ -151,9 +161,7 @@ function openModal(name) {
     const updatePreview = () => { preview.textContent = gardenNameFor(form.elements.playerName.value); };
     form.elements.playerName.addEventListener("input", updatePreview);
     updatePreview();
-  }
-
-  if (name === "buy") {
+  } else if (name === "buy") {
     modalTitle.textContent = "Buy Seeds";
     let rows = "";
     for (const id of cropIds) {
@@ -165,10 +173,9 @@ function openModal(name) {
         crop.price.toLocaleString("en-US") + "</span></button>";
     }
     modalContent.innerHTML = '<div class="seed-list">' + rows + "</div>";
-  }
-
-  if (name === "sell") showSell();
-  if (name === "win") {
+  } else if (name === "sell") {
+    showSell();
+  } else if (name === "win") {
     modalTitle.textContent = "Grandpa's Dream";
     modalContent.innerHTML = '<div class="win-content"><div class="golden-apple"><img src="' + icon("golden_apple") +
       '" alt="Golden Apple"></div><h3>You grew the Golden Apple!</h3>' +
@@ -200,22 +207,19 @@ async function plantOrHarvest(index) {
   const plot = game.plots[index];
   if (!plot) {
     if (!selectedSeed) return showToast("Choose a seed first.");
-    const result = await sendAction("plant", { plotIndex: index, cropId: selectedSeed });
-    if (!result) return;
+    if (!await sendAction("plant", { plotIndex: index, cropId: selectedSeed })) return;
     if (!game.seeds[selectedSeed]) selectedSeed = "";
     draw();
     return;
   }
   if (plot.ready_at > Date.now() / 1000) return showToast("This plant is still growing.");
-  const result = await sendAction("harvest", { plotIndex: index });
-  if (!result) return;
+  if (!await sendAction("harvest", { plotIndex: index })) return;
   draw();
   if (!game.won) showToast("Harvest added to inventory.");
 }
 
 async function buySeed(id) {
-  const result = await sendAction("buy", { cropId: id });
-  if (!result) return;
+  if (!await sendAction("buy", { cropId: id })) return;
   selectedSeed = id;
   draw();
   showToast(crops[id].name + " added to your inventory.");
@@ -235,11 +239,10 @@ async function startGarden(event) {
   playMusic();
   const form = event.target;
   const playerName = form.elements.playerName.value.trim();
-  const result = await sendAction("setup", {
+  if (!await sendAction("setup", {
     gardenName: gardenNameFor(playerName),
     gardenerName: playerName
-  });
-  if (!result) return;
+  })) return;
   activeModal = "";
   draw();
 }
@@ -250,8 +253,7 @@ function gardenNameFor(name) {
 }
 
 async function playAgain() {
-  const result = await sendAction("reset");
-  if (!result) return;
+  if (!await sendAction("reset")) return;
   selectedSeed = "";
   activeModal = "";
   draw();

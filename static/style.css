@@ -80,8 +80,6 @@ button, input { font: inherit; }
 .crop-icon.growth-seed i { position: absolute; top: 15%; left: 31%; width: .24em; height: .15em; border: 1px solid #35251a; border-radius: 50%; background: #e5c47b; }
 .crop-icon.growth-seed i + i { top: 35%; left: 62%; }
 .crop-status { margin-top: 2px; padding: 2px 5px; border: 1px solid #806347; border-radius: 3px; background: #f4e1b8; color: #392317; font-size: 13px; white-space: nowrap; }
-.crop-status-seed { background: #d8bf97; }
-.crop-status-sprout { background: #cbe0ad; }
 .scene-hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
 .toast { position: absolute; z-index: 12; top: 11%; left: 50%; max-width: 88%; margin: 0; padding: 10px 16px; border: 1px solid #b49a6c; background: #f6e9ce; color: #493126; font-size: 17px; text-align: center; opacity: 0; pointer-events: none; transform: translateX(-50%); transition: opacity .18s; }
 .toast.show { opacity: 1; }

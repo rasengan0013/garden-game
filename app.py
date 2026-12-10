@@ -79,9 +79,7 @@ def save_game(game):
 
 # Keep API responses in one consistent JSON format.
 def game_reply(game, **extra):
-    result = {"state": game, "catalog": CATALOG, "marketOrders": ORDERS}
-    result.update(extra)
-    return jsonify(result)
+    return jsonify({"state": game, "catalog": CATALOG, "marketOrders": ORDERS, **extra})
 
 
 def error(message, status=400):
