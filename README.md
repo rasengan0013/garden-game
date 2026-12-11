@@ -33,7 +33,7 @@ Open `http://127.0.0.1:5000` in your browser. You can also double-click `start_g
 6. Sell one crop or the whole harvest at the right market. Complete market orders for bonus coins.
 7. After the strawberry order unlocks it, save 10,000 coins and grow the Golden Apple.
 
-The game has 12 plots, five seed types, growth timers, a six-slot wide inventory, multiple fruits per plant, single-item and full-inventory sales, and rotating market orders. The server saves the coins, seeds, harvest, plots, and garden name in `data/game_state.json`. That file is created the first time the game starts and is kept out of Git so each copy gets its own save.
+The game has 12 plots, five seed types, growth timers, a six-slot wide inventory, multiple fruits per plant, single-item and full-inventory sales, and rotating market orders. Each browser receives a random ID cookie, and Flask stores its coins, seeds, harvest, plots, and garden name in a separate JSON file under `data/players/`. Reopening the game in the same browser keeps that save; another browser gets a new one. Clearing the browser cookies creates a new save. Player save files are kept out of Git. Render uses a temporary filesystem by default, so use a persistent disk or database if saves must survive redeploys and restarts.
 
 ## Technologies and structure
 

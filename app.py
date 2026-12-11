@@ -1,17 +1,19 @@
 import json
 import os
 import time
+import uuid
 from pathlib import Path
 from threading import Lock
 
-from flask import Flask, jsonify, request, send_file
+from flask import Flask, g, jsonify, request, send_file
 
 
-# Project folders and the server-side save file.
+# Per-browser save files.
 BASE_DIR = Path(__file__).parent
 DATA_DIR = Path(os.environ.get("GARDEN_DATA_DIR", BASE_DIR / "data"))
-STATE_FILE = DATA_DIR / "game_state.json"
+PLAYERS_DIR = DATA_DIR / "players"
 STATE_LOCK = Lock()
+PLAYER_COOKIE = "garden_player_id"
 
 # Crop prices, first growth times, and fruit per plant.
 CATALOG = {
@@ -29,6 +31,32 @@ ORDERS = [
 ]
 
 app = Flask(__name__)
+
+
+# Give each browser a random ID, saved in an HttpOnly cookie.
+@app.before_request
+def identify_player():
+    player_id = request.cookies.get(PLAYER_COOKIE, "")
+    if len(player_id) != 32 or any(char not in "0123456789abcdef" for char in player_id.lower()):
+        g.player_id = uuid.uuid4().hex
+        g.new_player = True
+    else:
+        g.player_id = player_id.lower()
+        g.new_player = False
+
+
+@app.after_request
+def save_player_cookie(response):
+    if getattr(g, "new_player", False):
+        response.set_cookie(
+            PLAYER_COOKIE,
+            g.player_id,
+            max_age=60 * 60 * 24 * 365,
+            httponly=True,
+            secure=request.is_secure,
+            samesite="Lax",
+        )
+    return response
 
 
 def unlocked_crops(game):
@@ -55,15 +83,20 @@ def new_game():
     }
 
 
-def load_game():
-    """Load the save and fill in fields added by newer versions of the game."""
-    DATA_DIR.mkdir(parents=True, exist_ok=True)
-    if not STATE_FILE.exists():
+def player_save_file(player_id):
+    return PLAYERS_DIR / (player_id + ".json")
+
+
+def load_game(player_id):
+    """Load this browser's save and add any fields missing from older saves."""
+    save_file = player_save_file(player_id)
+    if not save_file.exists():
         return new_game()
     try:
-        game = json.loads(STATE_FILE.read_text(encoding="utf-8"))
+        game = json.loads(save_file.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError):
         return new_game()
+
     if not isinstance(game, dict):
         return new_game()
 
@@ -78,10 +111,12 @@ def load_game():
     return game
 
 
-def save_game(game):
-    temp_file = STATE_FILE.with_suffix(".tmp")
+def save_game(game, player_id):
+    PLAYERS_DIR.mkdir(parents=True, exist_ok=True)
+    save_file = player_save_file(player_id)
+    temp_file = save_file.with_suffix(".tmp")
     temp_file.write_text(json.dumps(game, indent=2), encoding="utf-8")
-    temp_file.replace(STATE_FILE)
+    temp_file.replace(save_file)
 
 
 # Keep API responses in one consistent JSON format.
@@ -112,8 +147,7 @@ def home():
 @app.get("/api/state")
 def get_state():
     with STATE_LOCK:
-        game = load_game()
-        save_game(game)
+        game = load_game(g.player_id)
         return game_reply(game)
 
 
@@ -126,7 +160,7 @@ def game_action():
 
     action = data.get("action")
     with STATE_LOCK:
-        game = load_game()
+        game = load_game(g.player_id)
         extra = {}
 
         if action == "setup":
@@ -226,7 +260,7 @@ def game_action():
             else:
                 return error("Unknown game action.")
 
-        save_game(game)
+        save_game(game, g.player_id)
         return game_reply(game, **extra)
 
 

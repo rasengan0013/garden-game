@@ -31,6 +31,7 @@ async function loadPage() {
     orders = result.marketOrders;
     unlockedCrops = result.unlockedCrops;
     draw();
+    setInterval(updateTimers, 1000);
   } catch (error) {
     showToast("Start the Flask app, then open http://127.0.0.1:5000.");
   }
@@ -276,6 +277,8 @@ function gardenNameFor(name) {
 
 async function playAgain() {
   if (!await sendAction("reset")) return;
+  music.pause();
+  music.currentTime = 0;
   selectedSeed = "";
   activeModal = "";
   draw();
@@ -330,13 +333,13 @@ fullscreenButton.addEventListener("click", async () => {
 });
 soundButton.addEventListener("click", () => {
   soundOn = !soundOn;
-  if (soundOn) playMusic(); else music.pause();
+  if (soundOn && game?.setup_complete) playMusic();
+  else music.pause();
   const label = soundOn ? "Mute music" : "Play music";
   soundButton.setAttribute("aria-label", label);
   soundButton.setAttribute("aria-pressed", soundOn);
   soundButton.title = label;
 });
-document.addEventListener("pointerdown", playMusic, { once: true });
 document.addEventListener("fullscreenchange", () => {
   const isFullscreen = Boolean(document.fullscreenElement);
   const label = isFullscreen ? "Exit full screen" : "Open full screen";
@@ -357,4 +360,3 @@ document.addEventListener("keydown", (event) => {
 });
 
 loadPage();
-setInterval(updateTimers, 1000);
