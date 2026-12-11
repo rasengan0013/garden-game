@@ -142,8 +142,8 @@ button, input { font: inherit; }
   .seed-packet-icon, .harvest-icon { width: 36px; }
 }
 @media (max-width: 650px) {
-  body { padding: 5px; }
-  .page-shell { width: min(100%, calc((100vh - 74px) * 1.15)); width: min(100%, calc((100dvh - 74px) * 1.15)); }
+  body { padding: 5px; display: block; overflow-x: auto; overflow-y: hidden; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+  .page-shell { width: 600px; max-width: none; }
   .game-scene { min-height: min(460px, calc(100vh - 74px)); min-height: min(460px, calc(100dvh - 74px)); aspect-ratio: 1.15 / 1; }
   .fullscreen-button, .sound-button { width: 30px; height: 30px; padding: 5px; }
   .modal-panel.welcome-panel { padding: 22px 18px; }
